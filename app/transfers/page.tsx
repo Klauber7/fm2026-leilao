@@ -541,6 +541,13 @@ export default function InternalNegotiationPage() {
               </h2>
             </div>
 
+            <Link
+              href="/transfers/loans#propostas"
+              className="mb-5 inline-block font-semibold text-green-400 hover:underline"
+            >
+              Ver propostas de empréstimo →
+            </Link>
+
             {received.length === 0 ? (
               <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-8 text-zinc-400">
                 Nenhuma proposta recebida.

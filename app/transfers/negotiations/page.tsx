@@ -703,7 +703,7 @@ export default function NegotiationsPage() {
             <h1 className="text-4xl font-black md:text-5xl">
               Negociações
             </h1>
-            <Link href="/transfers/loans" className="mt-4 inline-block rounded-xl bg-green-500 px-4 py-3 font-bold text-black">Solicitar empréstimo de jogador →</Link>
+            <Link href="/transfers/loans#propostas" className="mt-4 inline-block rounded-xl bg-green-500 px-4 py-3 font-bold text-black">Empréstimos: ver propostas e solicitar →</Link>
 
             <p className="mt-3 text-zinc-400">
               Gerencie propostas e contrapropostas do{" "}

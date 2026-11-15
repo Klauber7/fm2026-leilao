@@ -8,14 +8,16 @@ type Loan={id:number;player_id:number;lender_team_id:number;borrower_team_id:num
 export default function LoansPage(){
  const [me,setMe]=useState<Team|null>(null),[teams,setTeams]=useState<Team[]>([]),[loanPlayers,setLoanPlayers]=useState<Pick<Player,"id"|"name">[]>([]),[loans,setLoans]=useState<Loan[]>([]);
  const [lender,setLender]=useState(""),[player,setPlayer]=useState(""),[amount,setAmount]=useState("0"),[duration,setDuration]=useState("end_season");
+ const [loansError,setLoansError]=useState(false);
  const [message,setMessage]=useState(""),[busy,setBusy]=useState(false);
  const [roster,setRoster]=useState<{players:Player[];error:boolean}|null>(null);
  async function load(){
   const {data:{user}}=await supabase.auth.getUser();if(!user)return;
-  const [{data:t},{data:l}]=await Promise.all([
+  const [{data:t},{data:l,error:loansError}]=await Promise.all([
    supabase.from("teams").select("id,name,manager_id").order("name"),
    supabase.from("player_loans").select("*").order("created_at",{ascending:false})
   ]);
+  setLoansError(!!loansError);
   const all=t||[];setTeams(all);setMe(all.find(x=>x.manager_id===user.id)||null);setLoans(l||[]);
   const playerIds=[...new Set((l||[]).map(loan=>loan.player_id))];
   const {data:names}=playerIds.length
@@ -63,7 +65,9 @@ export default function LoansPage(){
  <label className="block text-sm">Prazo<select className="mt-2 w-full rounded-lg bg-zinc-950 p-3" value={duration} onChange={e=>setDuration(e.target.value)}><option value="next_window">Até a próxima janela</option><option value="end_season">Até o fim da temporada</option></select></label>
  <button disabled={!me||!roster?.players.some(p=>String(p.id)===player)||busy} className="rounded-xl bg-green-500 px-5 py-3 font-bold text-black disabled:opacity-40">Enviar proposta de empréstimo</button>
  </form>
- <section className="space-y-3"><h2 className="text-xl font-bold">Meus empréstimos</h2>{loans.length===0&&<p className="text-zinc-400">Nenhum empréstimo registrado.</p>}
+ <section id="propostas" className="space-y-3"><h2 className="text-xl font-bold">Propostas de empréstimo</h2>
+ {loansError && <p role="alert">Não foi possível carregar as propostas. <button type="button" className="underline" onClick={()=>void load()}>Tentar novamente</button></p>}
+ {!loansError && loans.length===0 && <p className="text-zinc-400">Nenhum empréstimo registrado.</p>}
  {loans.map(l=><div key={l.id} className="rounded-xl border border-zinc-800 bg-zinc-900 p-4"><div className="font-bold">{playerName(l.player_id)}</div><p className="text-sm text-zinc-400">{club(l.lender_team_id)} → {club(l.borrower_team_id)} · R$ {Number(l.amount).toLocaleString("pt-BR")} · {l.duration==="end_season"?"Fim da temporada":"Próxima janela"}</p><div className="mt-2 flex items-center justify-between"><span className="text-sm uppercase text-green-400">{l.status}</span>{l.status==="pending"&&me&&l.created_by_team_id!==me.id&&<button disabled={busy} onClick={()=>accept(l.id)} className="rounded-lg bg-green-500 px-4 py-2 font-bold text-black">Aceitar empréstimo</button>}</div></div>)}</section>
  </div></main>;
 }
