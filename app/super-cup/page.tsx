@@ -1,3 +1,4 @@
+import CompetitionHonors from "@/app/components/CompetitionHonors";
 import SuperCupFinal from "./SuperCupFinal";
 
 export default function SuperCupPage() {
@@ -15,6 +16,9 @@ export default function SuperCupPage() {
         <p className="mt-4 text-zinc-400">
           Campeão da Premier League × campeão da FriendZone Cup.
         </p>
+        <div className="mt-8">
+          <CompetitionHonors competition="super_cup" />
+        </div>
         <div className="mt-8"><SuperCupFinal /></div>
       </div>
     </main>
