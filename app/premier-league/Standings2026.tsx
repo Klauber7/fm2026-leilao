@@ -18,6 +18,9 @@ type Standing = {
 };
 type Club = { id: number; name: string; logo_url: string | null };
 
+// Official final order from the Football Manager save, including its tiebreaks.
+const finalOrder = [31, 21, 24, 26, 36, 28, 27, 25, 1, 22, 30, 37, 38, 29, 34, 35, 39, 23, 32, 33];
+
 export default function Standings2026() {
   const [rows, setRows] = useState<Standing[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
@@ -52,7 +55,13 @@ export default function Standings2026() {
   }, []);
 
   const club = (id: number) => clubs.find((t) => t.id === id);
-  const ordered = [...rows].sort((a, b) =>
+  const standingsByTeam = new Map(rows.map((row) => [row.team_id, row]));
+  const finalStandings = finalOrder.flatMap((id) => {
+    const row = standingsByTeam.get(id);
+    return row?.games === 38 ? [row] : [];
+  });
+  const isFinal = finalStandings.length === finalOrder.length;
+  const ordered = isFinal ? finalStandings : [...rows].sort((a, b) =>
     b.points - a.points || b.wins - a.wins ||
     b.goal_difference - a.goal_difference || b.goals_for - a.goals_for ||
     a.team_name.localeCompare(b.team_name, "pt-BR")
@@ -63,8 +72,8 @@ export default function Standings2026() {
       <div className="overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900">
         <div className="border-b border-zinc-800 p-5 md:p-7">
           <p className="text-xs font-black uppercase tracking-widest text-green-400">Temporada 2026</p>
-          <h2 className="mt-1 text-2xl font-black md:text-3xl">📊 Classificação da Premier League</h2>
-          <p className="mt-2 text-sm text-zinc-400">Tabela calculada automaticamente a partir dos resultados oficiais.</p>
+          <h2 className="mt-1 text-2xl font-black md:text-3xl">📊 {isFinal ? "Classificação final da Premier League" : "Classificação da Premier League"}</h2>
+          <p className="mt-2 text-sm text-zinc-400">{isFinal ? "Temporada 2 · 38 rodadas" : "Tabela calculada automaticamente a partir dos resultados oficiais."}</p>
         </div>
         {loading ? <p className="p-6 text-zinc-400">Carregando classificação...</p> : error ? <p role="alert" className="p-6 text-red-400">{error}</p> : (
           <div className="overflow-x-auto">
