@@ -466,6 +466,10 @@ export default function SquadPage() {
           </div>
         </header>
 
+        <Link href="/dispensas#dispensa-sem-reembolso" className="mt-6 block rounded-xl border border-emerald-500/40 bg-emerald-950/20 p-5 font-bold text-emerald-300 hover:bg-emerald-950/40">
+          Dispensa sem reembolso · Envie sua lista de até 3 jogadores →
+        </Link>
+
         <Link href={`/dispensas#equipe-${team.id}`} className="mt-6 block rounded-xl border border-emerald-500/40 bg-emerald-950/20 p-5 font-bold text-emerald-300 hover:bg-emerald-950/40">
           Dispensa 100% · Escolha 1 jogador e receba o valor integral →
         </Link>

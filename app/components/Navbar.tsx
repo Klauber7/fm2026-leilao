@@ -35,7 +35,7 @@ const mainMenu: MenuItem[] = [
   },
   {
     href: "/dispensas",
-    label: "Dispensa 100%",
+    label: "Dispensas",
     icon: "💰",
   },
   {
