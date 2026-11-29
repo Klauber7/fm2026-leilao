@@ -43,17 +43,7 @@ function money(value: number | null | undefined) {
   });
 }
 
-function PlayerCard({
-  player,
-  releasing,
-  onRelease,
-}: {
-  player: Player;
-  releasing: boolean;
-  onRelease: (player: Player) => void;
-}) {
-  const refund = Number(player.value || 0) * 0.25;
-
+function PlayerCard({ player }: { player: Player }) {
   return (
     <article className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/80 transition hover:border-zinc-700">
       <Link
@@ -101,30 +91,6 @@ function PlayerCard({
         </div>
       </Link>
 
-      <div className="border-t border-red-500/20 bg-red-500/[0.04] px-3 py-2.5">
-        <div className="flex items-end justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-wider text-red-400">
-              Dispensa
-            </p>
-            <p className="mt-1 text-[11px] text-zinc-400">
-              Você recebe 25%
-            </p>
-            <p className="mt-0.5 text-sm font-black text-yellow-400">
-              {money(refund)}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onRelease(player)}
-            disabled={releasing}
-            className="shrink-0 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs font-black text-red-300 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {releasing ? "..." : "Dispensar"}
-          </button>
-        </div>
-      </div>
     </article>
   );
 }
@@ -134,9 +100,6 @@ export default function SquadPage() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
-  const [releasingPlayerId, setReleasingPlayerId] =
-    useState<number | null>(null);
 
   const loadSquad = useCallback(async () => {
     setErrorMessage("");
@@ -246,82 +209,6 @@ export default function SquadPage() {
     };
   }, [loadSquad]);
 
-  async function releasePlayer(player: Player) {
-    if (releasingPlayerId !== null) {
-      return;
-    }
-
-    const refund = Number(player.value || 0) * 0.25;
-
-    const confirmed = window.confirm(
-      `Dispensar ${player.name}?\n\n` +
-        `Valor do jogador: ${money(player.value)}\n` +
-        `Valor devolvido ao clube (25%): ${money(refund)}\n\n` +
-        "O jogador voltará ao mercado com o valor normal dele."
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
-    setReleasingPlayerId(player.id);
-    setErrorMessage("");
-    setSuccessMessage("");
-
-    const { data, error } = await supabase.rpc(
-      "release_player",
-      {
-        p_player_id: player.id,
-      }
-    );
-
-    if (error) {
-      console.error("Erro ao dispensar jogador:", error);
-
-      const message = String(error.message || "");
-
-      if (message.includes("PLAYER_NOT_OWNED")) {
-        setErrorMessage(
-          "Esse jogador não pertence mais ao seu clube."
-        );
-      } else if (message.includes("TEAM_NOT_FOUND")) {
-        setErrorMessage(
-          "Não foi possível localizar seu clube."
-        );
-      } else if (message.includes("PLAYER_NOT_FOUND")) {
-        setErrorMessage("Jogador não encontrado.");
-      } else if (message.includes("NOT_AUTHENTICATED")) {
-        setErrorMessage(
-          "Sua sessão expirou. Entre novamente."
-        );
-      } else {
-        setErrorMessage(
-          "Não foi possível dispensar o jogador."
-        );
-      }
-
-      setReleasingPlayerId(null);
-      return;
-    }
-
-    const returnedRefund =
-      data &&
-      typeof data === "object" &&
-      "refund" in data
-        ? Number(
-            (data as { refund?: number }).refund || 0
-          )
-        : refund;
-
-    setSuccessMessage(
-      `${player.name} foi dispensado. ${money(
-        returnedRefund
-      )} foram devolvidos ao orçamento do clube.`
-    );
-
-    await loadSquad();
-    setReleasingPlayerId(null);
-  }
 
   useEffect(() => {
     if (!team?.id) {
@@ -470,9 +357,6 @@ export default function SquadPage() {
           Dispensa sem reembolso · Envie sua lista de até 3 jogadores →
         </Link>
 
-        <Link href={`/dispensas#equipe-${team.id}`} className="mt-6 block rounded-xl border border-emerald-500/40 bg-emerald-950/20 p-5 font-bold text-emerald-300 hover:bg-emerald-950/40">
-          Dispensa 100% · Escolha 1 jogador e receba o valor integral →
-        </Link>
 
         {errorMessage && (
           <div className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
@@ -480,11 +364,6 @@ export default function SquadPage() {
           </div>
         )}
 
-        {successMessage && (
-          <div className="mt-5 rounded-xl border border-green-500/30 bg-green-500/10 p-4 text-sm text-green-300">
-            {successMessage}
-          </div>
-        )}
 
         <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
@@ -557,10 +436,6 @@ export default function SquadPage() {
                     <PlayerCard
                       key={player.id}
                       player={player}
-                      releasing={
-                        releasingPlayerId === player.id
-                      }
-                      onRelease={releasePlayer}
                     />
                   ))}
                 </div>
