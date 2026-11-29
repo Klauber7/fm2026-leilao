@@ -7,6 +7,10 @@ export default function ChampionsLeaguePage() {
       <div className="mx-auto max-w-[1800px]">
         <h1 className="mb-8 text-center text-3xl font-black md:text-5xl">🏆 Champions Cup FZ</h1>
         <CompetitionHonors competition="champions_cup" />
+        <section className="mb-8 rounded-2xl border border-amber-500/40 bg-[#0b1830] p-5 md:p-7">
+          <h2 className="text-lg font-bold text-amber-300">Artilharia da Temporada 2</h2>
+          <p className="mt-2 text-sm text-slate-200">Nacional de Patos FZ recebeu 1,5 milhão pelo prêmio de artilheiro.</p>
+        </section>
         <h2 className="mb-5 text-center text-2xl font-black">Chaveamento 2026 — Ida e Volta</h2>
         <ChampionsBracket />
       </div>
