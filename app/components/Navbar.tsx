@@ -59,6 +59,11 @@ const mainMenu: MenuItem[] = [
     icon: "🏆",
   },
   {
+    href: "/serie-b",
+    label: "FriendZone Série B",
+    icon: "⚽",
+  },
+  {
     href: "/champions-league",
     label: "FriendZone Champions League",
     icon: "⭐",

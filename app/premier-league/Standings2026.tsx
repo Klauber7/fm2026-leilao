@@ -61,7 +61,7 @@ export default function Standings2026() {
     return row?.games === 38 ? [row] : [];
   });
   const isFinal = finalStandings.length === finalOrder.length;
-  const ordered = isFinal ? finalStandings : [...rows].sort((a, b) =>
+  const ordered = isFinal ? finalStandings : rows.filter((row) => row.games > 0).sort((a, b) =>
     b.points - a.points || b.wins - a.wins ||
     b.goal_difference - a.goal_difference || b.goals_for - a.goals_for ||
     a.team_name.localeCompare(b.team_name, "pt-BR")
