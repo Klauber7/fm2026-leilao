@@ -18,8 +18,11 @@ export default function PremierResultAdmin() {
  const {data:admin}=await supabase.from("site_admins").select("user_id").eq("user_id",user.id).eq("is_active",true).maybeSingle();
  if(!active||!admin)return;
  setAuthorized(true);
- const {data}=await supabase.from("teams").select("id,name").order("name");
- if(active)setTeams((data||[]) as Team[]);
+ const {data:season}=await supabase.from("fz_seasons").select("id").eq("year",2026).maybeSingle();
+ if(!active||!season)return;
+ const {data}=await supabase.from("fz_premier_standings").select("team_id,team_name")
+   .eq("season_id",season.id).gt("games",0).order("team_name");
+ if(active)setTeams((data||[]).map(row=>({id:row.team_id,name:row.team_name})));
  })();return()=>{active=false};},[]);
  async function submit(e:React.FormEvent) {
  e.preventDefault();
