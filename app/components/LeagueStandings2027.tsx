@@ -15,6 +15,13 @@ type Standing = Club & {
   points: number;
 };
 
+function rowColor(competition: "premier" | "serie_b", index: number, count: number) {
+  if (index === 0) return "bg-green-800 text-white";
+  if (competition === "serie_b" && index === 1) return "bg-green-200 text-green-950";
+  if (competition === "premier" && index >= count - 2) return "bg-red-700 text-white";
+  return "";
+}
+
 export default function LeagueStandings2027({
   competition,
 }: {
@@ -96,15 +103,15 @@ export default function LeagueStandings2027({
           </thead>
           <tbody>
             {standings.map((club, index) => (
-              <tr key={club.id} className="border-t border-zinc-800">
+              <tr key={club.id} className={`border-t border-zinc-800 ${rowColor(competition, index, standings.length)}`}>
                 <td className="px-4 py-3">{hasResults ? index + 1 : "—"}</td>
                 <th scope="row" className="whitespace-nowrap px-5 py-3 font-semibold">
-                  <Link href={`/teams/${club.id}`} className="inline-flex items-center gap-3 hover:text-green-400 hover:underline">
+                  <Link href={`/teams/${club.id}`} className="inline-flex items-center gap-3 hover:underline">
                     {club.logo_url && <img src={club.logo_url} alt="" width={32} height={32} className="size-8 shrink-0 object-contain" />}
                     {club.name}
                   </Link>
                 </th>
-                <td className="px-3 py-3 font-bold text-green-400">{club.points}</td>
+                <td className="px-3 py-3 font-bold">{club.points}</td>
                 <td className="px-3 py-3">{club.played}</td>
                 <td className="px-3 py-3">{club.won}</td>
                 <td className="px-3 py-3">{club.drawn}</td>
