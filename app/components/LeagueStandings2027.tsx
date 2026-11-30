@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
-type Club = { id: number; name: string };
+type Club = { id: number; name: string; logo_url: string | null };
 type Standing = Club & {
   played: number;
   won: number;
@@ -35,7 +35,7 @@ export default function LeagueStandings2027({
       }
 
       const [entries, matches] = await Promise.all([
-        supabase.from("fz_competition_teams").select("teams(id, name)")
+        supabase.from("fz_competition_teams").select("teams(id, name, logo_url)")
           .eq("season_id", season.data.id).eq("competition_id", competition)
           .overrideTypes<Array<{ teams: Club | null }>, { merge: false }>(),
         supabase.from("fz_matches").select("home_team_id, away_team_id, home_goals, away_goals")
@@ -99,7 +99,10 @@ export default function LeagueStandings2027({
               <tr key={club.id} className="border-t border-zinc-800">
                 <td className="px-4 py-3">{hasResults ? index + 1 : "—"}</td>
                 <th scope="row" className="whitespace-nowrap px-5 py-3 font-semibold">
-                  <Link href={`/teams/${club.id}`} className="hover:text-green-400 hover:underline">{club.name}</Link>
+                  <Link href={`/teams/${club.id}`} className="inline-flex items-center gap-3 hover:text-green-400 hover:underline">
+                    {club.logo_url && <img src={club.logo_url} alt="" width={32} height={32} className="size-8 shrink-0 object-contain" />}
+                    {club.name}
+                  </Link>
                 </th>
                 <td className="px-3 py-3 font-bold text-green-400">{club.points}</td>
                 <td className="px-3 py-3">{club.played}</td>
