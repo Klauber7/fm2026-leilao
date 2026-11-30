@@ -11,7 +11,7 @@ type ReleaseList = { player_names: string[] };
 const money = (value: number | null) => Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const messages: Record<string, string> = {
   INVALID_RELEASE_LIST: "Escolha de 1 a 3 jogadores diferentes.",
-  RELEASE_LIST_ALREADY_SUBMITTED: "Sua equipe já confirmou a lista definitiva.",
+  RELEASE_LIST_ALREADY_SUBMITTED: "Esta seleção excede as vagas disponíveis ou inclui uma escolha já confirmada.",
   NOT_AUTHENTICATED: "Entre novamente para confirmar a dispensa.",
   TEAM_NOT_FOUND: "Sua conta não está vinculada a uma equipe.",
   PLAYER_NOT_FOUND: "Jogador não encontrado. Atualize a lista.",
@@ -71,10 +71,12 @@ export default function FullRefundReleasesPage() {
   useEffect(() => { void Promise.resolve().then(load); }, [load]);
 
 
+  const remaining = 3 - (receipt?.player_names.length ?? 0);
+
   async function submitReleaseList() {
-    if (!listReady || receipt || submitting || listSelection.length === 0) return;
+    if (!listReady || listSelection.length > remaining || submitting || listSelection.length === 0) return;
     const names = players.filter((player) => listSelection.includes(player.id)).map((player) => player.name);
-    if (!window.confirm(`Confirmar a dispensa de ${names.join(", ")}? O clube recebe R$ 0 e a lista fica bloqueada. As vagas restantes expiram.`)) return;
+    if (!window.confirm(`Confirmar a dispensa de ${names.join(", ")}? O clube recebe R$ 0. Cada escolha confirmada é definitiva.`)) return;
     setSubmitting(true);
     setListError("");
     try {
@@ -100,20 +102,21 @@ export default function FullRefundReleasesPage() {
       <h1 className="mt-2 text-4xl font-black md:text-5xl">Dispensas</h1>
       {ownTeam && <section id="dispensa-sem-reembolso" className="my-8 max-w-3xl scroll-mt-6 rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
         <h2 className="text-2xl font-black">Dispensa sem reembolso</h2>
-        <p className="mt-2 text-sm text-zinc-300">Escolha até três jogadores do seu elenco. Ao confirmar, eles voltam ao mercado, seu clube recebe R$ 0 e a lista fica bloqueada.</p>
+        <p className="mt-2 text-sm text-zinc-300">Escolha até três jogadores do seu elenco. Ao confirmar, eles voltam ao mercado, seu clube recebe R$ 0. Cada escolha é definitiva. Você pode completar as três vagas depois.</p>
         {listError && <p role="alert" className="mt-4 text-sm text-red-300">{listError}</p>}
-        {receipt ? <div className="mt-4">
-          <p role="status" className="font-bold text-emerald-300">Lista definitiva confirmada</p>
+        {receipt && <div className="mt-4">
+          <p role="status" className="font-bold text-emerald-300">Dispensas confirmadas</p>
           <ul className="mt-2 list-inside list-disc">
             {receipt.player_names.map((name, index) => <li key={index}>{name}</li>)}
           </ul>
-        </div> : listReady && <div className="mt-4">
+        </div>}
+        {remaining > 0 && listReady && <div className="mt-4">
           <fieldset disabled={submitting} className="max-h-64 space-y-2 overflow-y-auto">
             <legend className="mb-2 font-bold">Jogadores de {ownTeam.name}</legend>
             {players.filter((player) => !player.drafted).map((player) => {
               const checked = listSelection.includes(player.id);
               return <label key={player.id} className="flex items-center gap-3 rounded-lg bg-zinc-950 px-3 py-2">
-                <input type="checkbox" checked={checked} disabled={!checked && listSelection.length >= 3}
+                <input type="checkbox" checked={checked} disabled={!checked && listSelection.length >= remaining}
                   onChange={() => setListSelection((previous) => checked
                     ? previous.filter((id) => id !== player.id)
                     : [...previous, player.id])} />
@@ -121,11 +124,11 @@ export default function FullRefundReleasesPage() {
               </label>;
             })}
           </fieldset>
-          <p className="mt-3 text-sm text-zinc-300" aria-live="polite">{listSelection.length} de 3 selecionados</p>
+          <p className="mt-3 text-sm text-zinc-300" aria-live="polite">{listSelection.length} de {remaining} vagas disponíveis selecionadas</p>
           <button type="button" disabled={submitting || listSelection.length === 0}
             onClick={() => void submitReleaseList()}
             className="mt-3 rounded-xl bg-emerald-600 px-5 py-3 font-bold hover:bg-emerald-500 disabled:opacity-40">
-            {submitting ? "Confirmando..." : "Confirmar lista definitiva"}
+            {submitting ? "Confirmando..." : "Confirmar dispensas"}
           </button>
         </div>}
       </section>}
