@@ -61,7 +61,7 @@ const mainMenu: MenuItem[] = [
   {
     href: "/serie-b",
     label: "FriendZone Série B",
-    icon: "⚽",
+    icon: "🏆",
   },
   {
     href: "/champions-league",
@@ -262,7 +262,7 @@ export default function Navbar() {
             )}
           >
             <span className="mr-2">
-              {item.icon}
+              {item.href === "/serie-b" ? <span style={{ filter: "grayscale(1)" }}>{item.icon}</span> : item.icon}
             </span>
 
             {item.label}
