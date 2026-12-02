@@ -16,9 +16,9 @@ type Standing = Club & {
 };
 
 function rowColor(competition: "premier" | "serie_b", index: number, count: number) {
-  if (index === 0) return "bg-green-800 text-white";
+  if (index === 0) return "bg-green-900 text-white";
   if (competition === "serie_b" && index === 1) return "bg-green-200 text-green-950";
-  if (competition === "premier" && index >= count - 2) return "bg-red-700 text-white";
+  if (competition === "premier" && index >= count - 2) return "bg-red-800 text-white";
   return "";
 }
 
@@ -84,14 +84,14 @@ export default function LeagueStandings2027({
   const hasResults = standings?.some((club) => club.played > 0);
 
   return (
-    <section className="mb-10 overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900">
+    <section className="mb-10 overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900 text-white">
       <h2 className="px-5 py-4 text-xl font-bold">Classificação · Temporada 3</h2>
       {error && <p role="alert" className="px-5 pb-4 text-red-400">Não foi possível carregar a classificação. Atualize a página para tentar novamente.</p>}
       {!error && standings === null && <p role="status" className="px-5 pb-4 text-zinc-400">Carregando clubes…</p>}
       {standings && (standings.length === 0 ? <p className="px-5 pb-4 text-zinc-400">Nenhum clube inscrito.</p> : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-zinc-950 text-zinc-400">
+          <table className="w-full text-left text-base tabular-nums">
+            <thead className="bg-zinc-950 text-zinc-200">
               <tr>
                 <th scope="col" className="px-4 py-3">Pos.</th>
                 <th scope="col" className="px-5 py-3">Clube</th>
@@ -106,7 +106,7 @@ export default function LeagueStandings2027({
               <tr key={club.id} className={`border-t border-zinc-800 ${rowColor(competition, index, standings.length)}`}>
                 <td className="px-4 py-3">{hasResults ? index + 1 : "—"}</td>
                 <th scope="row" className="whitespace-nowrap px-5 py-3 font-semibold">
-                  <Link href={`/teams/${club.id}`} className="inline-flex items-center gap-3 hover:underline">
+                  <Link href={`/teams/${club.id}`} className="inline-flex items-center gap-3 text-inherit hover:underline">
                     {club.logo_url && <img src={club.logo_url} alt="" width={32} height={32} className="size-8 shrink-0 object-contain" />}
                     {club.name}
                   </Link>
