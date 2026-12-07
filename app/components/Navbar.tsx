@@ -35,7 +35,7 @@ const mainMenu: MenuItem[] = [
   },
   {
     href: "/dispensas",
-    label: "Dispensas",
+    label: "Histórico de dispensas",
     icon: "💰",
   },
   {

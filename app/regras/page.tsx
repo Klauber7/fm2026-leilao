@@ -62,7 +62,7 @@ const sections: RuleSection[] = [
     title: "Mercado de transferências",
     intro: "Regras oficiais de contratações e dispensas para o 1º, 2º e 3º leilões.",
     rules: [
-      "Nesta etapa, a única dispensa disponível pelo portal é a lista definitiva de até três jogadores por clube, com R$ 0 de reembolso.",
+      "A dispensa padrão está disponível em Meu Elenco, com reembolso de 25% do valor do jogador.",
       "1º LEILÃO — Mercado livre: cada clube pode contratar quantos jogadores quiser, sem limite de contratações internas ou externas.",
       "1º LEILÃO — Dispensa: é permitido dispensar até 1 jogador e receber 100% do valor investido no atleta.",
       "2º LEILÃO — Limite de 6 contratações por clube: até 3 jogadores no mercado interno e até 3 jogadores no mercado externo.",
