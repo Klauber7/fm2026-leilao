@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
+import CoachRelease from "./CoachRelease";
+
 type Team = { id: number; name: string; budget: number | null; manager_id: string | null };
 type Player = { id: number; name: string; position: string | null; value: number | null; drafted: boolean | null };
 type Release = { id: string; team_id: number; player_name: string; refund: number; original_value: number; created_at: string };
@@ -132,6 +134,7 @@ export default function FullRefundReleasesPage() {
           </button>
         </div>}
       </section>}
+      {ownTeam && <CoachRelease key={ownTeam.id} teamId={ownTeam.id} />}
       <h2 className="mt-8 text-2xl font-black">Histórico de dispensas com reembolso</h2>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link href="/bid" className="rounded-xl border border-zinc-700 px-5 py-3 font-bold hover:bg-zinc-800">Ver registros no BID</Link>
