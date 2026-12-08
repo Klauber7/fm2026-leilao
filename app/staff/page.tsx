@@ -110,7 +110,7 @@ const PREVIEW: Record<string, string[]> = {
   assistant: ["Conhecimento Tático", "Treino Tático", "Motivação"],
   technical: ["Treino Ataque", "Treino Defesa", "Treino Técnico"],
   fitness: ["Treino Físico", "Motivação", "Trabalho c/ Jovens"],
-  goalkeeping: ["Treino Guarda-Redes", "GR Manejo*", "GR Distribuição*"],
+  goalkeeping: ["Treino Guarda-Redes", "Treino Geral*", "Motivação"],
   medical: ["Fisioterapia", "Ciência Desportiva", "Profissionalismo"],
   setpieces: ["Treino Bolas Paradas", "Conhecimento Tático", "Treino Tático"],
   analysis: ["Análise de Dados", "Avaliar Capacidade", "Avaliar Potencial"],

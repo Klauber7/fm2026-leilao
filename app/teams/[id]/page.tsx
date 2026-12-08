@@ -183,7 +183,7 @@ function staffHighlights(role: string | null) {
     "Treinador Adjunto Principal": ["Conhecimento Tático", "Treino Tático", "Motivação"],
     "Preparador": ["Treino Ataque", "Treino Defesa", "Treino Técnico"],
     "Preparador Físico": ["Treino Físico", "Trabalho c/ Jovens", "Motivação"],
-    "Treinador de Goleiros": ["Treino Guarda-Redes", "GR Manejo*", "GR Distribuição*"],
+    "Treinador de Goleiros": ["Treino Guarda-Redes", "Treino Geral*", "Motivação"],
     "Fisioterapeuta": ["Fisioterapia", "Ciência Desportiva", "Profissionalismo"],
     "Preparador de Bolas Paradas": ["Treino Bolas Paradas", "Treino Tático", "Conhecimento Tático"],
     "Analista de Desempenho": ["Análise de Dados", "Avaliar Capacidade", "Avaliar Potencial"],

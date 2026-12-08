@@ -9,8 +9,7 @@ export const STAFF_ATTRIBUTE_GROUPS = [
     keys: [
       "Treino Ataque", "Treino Defesa", "Treino Físico", "Treino Guarda-Redes",
       "Treino Bolas Paradas", "Treino Posse", "Treino Técnico", "Treino Tático",
-      "Conhecimento Tático", "Treino Geral*", "GR Manejo*", "GR Distribuição*",
-      "Adaptabilidade Tática*",
+      "Conhecimento Tático", "Treino Geral*",
     ],
   },
   {
@@ -20,7 +19,7 @@ export const STAFF_ATTRIBUTE_GROUPS = [
       "Avaliar Capacidade", "Avaliar Potencial", "Análise de Dados", "Avaliar Staff",
       "Negociação", "Gestão de Pessoas", "Motivação", "Determinação",
       "Autoridade", "Trabalho c/ Jovens", "Fisioterapia", "Ciência Desportiva",
-      "Excentricidade*",
+      "Avaliar Dados da Equipe", "Apresentar Dados",
     ],
   },
   {
@@ -33,7 +32,7 @@ export const STAFF_ATTRIBUTE_GROUPS = [
       "Tend. Profundidade*", "Tend. Substituições", "Tend. Paciência",
       "Tend. Interferência", "Tend. Dureza Treino", "Tend. Rotação",
       "Tend. Comprar", "Tend. Negócios", "Tend. Jogos Mentais",
-      "Tend. Recursos",
+      "Tend. Recursos", "Tolerância a Jogo Duro", "Versatilidade",
     ],
   },
   {
@@ -69,6 +68,7 @@ function AttributeLine({
   label: string;
   value: number | null | undefined;
 }) {
+  const displayLabel = label.replace(/\*$/, "");
   const numericValue = value == null ? null : Number(value);
   const valid = numericValue !== null && Number.isFinite(numericValue);
   const score = valid ? Math.min(20, Math.max(0, numericValue)) : 0;
@@ -76,11 +76,10 @@ function AttributeLine({
   return (
     <div
       className="grid min-h-[25px] grid-cols-[minmax(0,1fr)_minmax(43px,28%)_22px] items-center gap-1.5"
-      title={label.endsWith("*") ? label + " — nomenclatura provisória do save" : label}
+      title={displayLabel}
     >
-      <span className="truncate text-[11px] text-zinc-200 xl:text-[12px]" title={label}>
-        {label.replace(/\*$/, "")}
-        {label.endsWith("*") && <span className="ml-0.5 text-amber-400">*</span>}
+      <span className="truncate text-[11px] text-zinc-200 xl:text-[12px]" title={displayLabel}>
+        {displayLabel}
       </span>
 
       <div className="h-[11px] overflow-hidden rounded-md border border-zinc-600 bg-[#111827]">
