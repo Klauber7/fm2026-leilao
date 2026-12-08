@@ -92,7 +92,7 @@ export default function CompetitionHonors({ competition }: { competition: Compet
                         const clubName = isOesteBrasilTitle ? "Oeste Brasil FZ" : club?.name;
                         return (
                           <div key={label} className="flex items-center gap-3">
-                            {club?.logo_url && <img src={club.logo_url} alt="" className="size-10 shrink-0 object-contain" />}
+                            {!isOesteBrasilTitle && club?.logo_url && <img src={club.logo_url} alt="" className="size-10 shrink-0 object-contain" />}
                             <div>
                               <p className="text-sm text-amber-300">{label}</p>
                               <p className="font-bold">{clubName ?? "Clube indisponível"}</p>
