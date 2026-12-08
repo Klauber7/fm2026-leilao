@@ -6,6 +6,9 @@ import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import StaffAttributes from "@/app/components/StaffAttributes";
 
+import PlayerPhoto from "@/app/components/PlayerPhoto";
+import FormationMap from "../FormationMap";
+
 type Coach = {
   id: number;
   unique_id: string | null;
@@ -629,13 +632,7 @@ export default function CoachDetailPage() {
         )}
 
         <header className="flex flex-wrap items-center gap-4 rounded-[10px] border border-sky-700 bg-[#020b1c] p-3">
-          <div className="flex h-28 w-32 shrink-0 items-center justify-center overflow-hidden rounded-md border border-zinc-700 bg-slate-900 sm:w-44">
-            {coach.image_url ? (
-              <img src={coach.image_url} alt={coach.name} className="h-full w-full object-cover" />
-            ) : (
-              <span aria-hidden="true" className="text-5xl">👔</span>
-            )}
-          </div>
+          <PlayerPhoto name={coach.name} src={coach.image_url} uniqueId={coach.unique_id} className="h-28 w-32 sm:w-44" />
 
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-black leading-tight sm:text-3xl lg:text-4xl">{coach.name}</h1>
@@ -644,9 +641,6 @@ export default function CoachDetailPage() {
             </p>
             {coach.save_club && (
               <p className="mt-1 text-xs text-zinc-400">Clube no save: {coach.save_club}</p>
-            )}
-            {coach.preferred_formation && (
-              <p className="mt-2 text-xs text-sky-300">⚽ Tática favorita: <strong>{coach.preferred_formation}</strong></p>
             )}
             {coach.original_role && coach.original_role !== coach.role && (
               <p className="mt-1 text-xs text-zinc-500">Outras funções no save: {coach.original_role}</p>
@@ -672,7 +666,7 @@ export default function CoachDetailPage() {
           </div>
           <div className="rounded-lg border border-slate-700 bg-[#17191d] px-3 py-2">
             <p className="text-[10px] font-black tracking-wide text-zinc-400">TÁTICA FAVORITA</p>
-            <p className="text-sm font-black">{coach.preferred_formation || "Não informada"}</p>
+            <FormationMap formation={coach.preferred_formation} />
           </div>
         </div>
 

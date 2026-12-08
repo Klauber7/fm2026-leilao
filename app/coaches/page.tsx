@@ -5,6 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { STAFF_ATTRIBUTE_GROUPS } from "@/app/components/StaffAttributes";
 
+import PlayerPhoto from "@/app/components/PlayerPhoto";
+import FormationMap from "./FormationMap";
+
 type Coach = {
   id: number;
   unique_id: string | null;
@@ -16,6 +19,7 @@ type Coach = {
   cp: number | null;
   attributes: Record<string, number | null> | null;
   preferred_formation: string | null;
+  image_url: string | null;
   value: number | null;
   team_id: number | null;
 };
@@ -505,6 +509,7 @@ export default function CoachesPage() {
         cp,
         attributes,
         preferred_formation,
+        image_url,
         value,
         team_id
         `,
@@ -1053,14 +1058,16 @@ export default function CoachesPage() {
                     }}
                     className="block"
                   >
-                    {/* NOME */}
-                    <div className="mt-4 text-[14px] font-black text-white group-hover:text-green-300">
-                      {coach.name} - {coach.age ?? "-"} anos
-                    </div>
-
-                    {/* FUNÇÃO */}
-                    <div className="mt-3 text-[13px] font-black text-green-400">
-                      {coach.role || "Treinador"}
+                    <div className="flex items-center gap-3">
+                      <PlayerPhoto name={coach.name} src={coach.image_url} uniqueId={coach.unique_id} className="h-14 w-14" />
+                      <div className="min-w-0">
+                        <div className="text-sm font-black text-white group-hover:text-green-300">
+                          {coach.name} · {coach.age ?? "–"} anos
+                        </div>
+                        <div className="mt-1 text-xs font-black text-green-400">
+                          {coach.role || "Treinador"}
+                        </div>
+                      </div>
                     </div>
 
                     {/* CA */}
@@ -1089,14 +1096,12 @@ export default function CoachesPage() {
                       ))}
                     </div>
 
-                    {/* TÁTICA PREFERIDA */}
-                    <div className="mt-3 text-[13px] font-semibold text-zinc-200">
-                      Tática preferida
-                    </div>
-
-                    <div className="mt-1 min-h-[38px] text-[13px] font-medium text-zinc-400">
-                      {coach.preferred_formation?.trim() || "Não informada"}
-                    </div>
+                    {(coach.preferred_formation || coach.role === "Treinador") && (
+                      <div className="mt-3">
+                        <p className="text-xs font-semibold text-zinc-200">Tática favorita</p>
+                        <FormationMap formation={coach.preferred_formation} />
+                      </div>
+                    )}
 
                     {/* NACIONALIDADE */}
                     <div className="mt-3 text-[13px] font-semibold text-zinc-200">
