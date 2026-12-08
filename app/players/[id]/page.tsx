@@ -39,6 +39,7 @@ type Player = {
   drafted: boolean | null;
   image_url: string | null;
   team_id: number | null;
+  current_team: { id: number; name: string } | null;
 
   ambition: number | null;
   pressure: number | null;
@@ -659,12 +660,11 @@ export default function PlayerPage() {
     const availability: AvailabilitySnapshot | AvailabilitySnapshot[] | null = data.player_availability_snapshot;
     const loadedPlayer: Player = {
       ...data,
+      current_team: null,
       player_availability_snapshot: Array.isArray(availability) ? availability[0] ?? null : availability,
       player_season_performance: Array.isArray(performance) ? performance[0] ?? null : performance,
     };
-    setPlayer(loadedPlayer);
-
-    const [authResult, futureTransferResult, windowResult, auctionResult] = await Promise.all([
+    const [authResult, futureTransferResult, windowResult, auctionResult, currentTeamResult] = await Promise.all([
       supabase.auth.getUser(),
       supabase.rpc("player_future_transfer_destination", { p_player_id: loadedPlayer.id }),
       supabase
@@ -685,7 +685,15 @@ export default function PlayerPage() {
         .order("id", { ascending: false })
         .limit(1)
         .maybeSingle(),
+      loadedPlayer.team_id === null
+        ? null
+        : supabase.from("teams").select("id, name").eq("id", loadedPlayer.team_id).maybeSingle(),
     ]);
+
+    if (currentTeamResult?.error) {
+      console.error("Erro ao carregar clube atual do jogador:", currentTeamResult.error);
+    }
+    setPlayer({ ...loadedPlayer, current_team: currentTeamResult?.data ?? null });
 
     if (futureTransferResult.error) {
       console.error("Erro ao carregar transferência futura:", futureTransferResult.error);
@@ -942,55 +950,42 @@ export default function PlayerPage() {
                 marginTop: "2px",
               }}
             >
-              {activeAuction
-                ? `Leilão #${activeAuction.id} em andamento`
-                : currentWindow
-                  ? "Clique para iniciar ou entrar no leilão deste jogador."
-                  : "Aguarde a abertura do mercado."}
+              {player.team_id !== null
+                ? "Use Negócios Internos para fazer uma proposta."
+                : activeAuction
+                  ? `Leilão #${activeAuction.id} em andamento`
+                  : currentWindow
+                    ? "Clique para iniciar ou entrar no leilão deste jogador."
+                    : "Aguarde a abertura do mercado."}
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleAuction}
-            disabled={
-              startingAuction ||
-              !currentWindow ||
-              !team ||
-              player.team_id !== null
-            }
-            className="max-w-[50%] shrink-0 lg:min-w-[190px]"
-            style={{
-              background:
-                startingAuction ||
-                !currentWindow ||
-                !team ||
-                player.team_id !== null
-                  ? "#3f3f46"
-                  : "#16a34a",
-              color: "white",
-              border: "none",
-              borderRadius: "6px",
-              padding: "8px 12px",
-              fontSize: "10px",
-              fontWeight: 900,
-              cursor:
-                startingAuction ||
-                !currentWindow ||
-                !team ||
-                player.team_id !== null
-                  ? "not-allowed"
-                  : "pointer",
-            }}
-          >
-            {player.team_id !== null
-              ? "JÁ CONTRATADO"
-              : startingAuction
+          {player.team_id !== null ? (
+            <div className="max-w-[50%] shrink-0 rounded-md bg-zinc-700 px-3 py-2 text-center text-[10px] font-black wrap-anywhere lg:min-w-[190px]">
+              <div>JÁ CONTRATADO</div>
+              {player.current_team && (
+                <Link
+                  href={`/teams/${player.current_team.id}`}
+                  className="mt-0.5 block text-xs text-sky-200 underline"
+                >
+                  {player.current_team.name}
+                </Link>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleAuction}
+              disabled={startingAuction || !currentWindow || !team}
+              className="max-w-[50%] shrink-0 rounded-md border-0 bg-green-600 px-3 py-2 text-[10px] font-black text-white disabled:cursor-not-allowed disabled:bg-zinc-700 lg:min-w-[190px]"
+            >
+              {startingAuction
                 ? "ABRINDO..."
                 : activeAuction
                   ? "ENTRAR NO LEILÃO"
                   : `DAR LANCE — ${formatValue(player.value)}`}
-          </button>
+            </button>
+          )}
         </div>
 
         <div
