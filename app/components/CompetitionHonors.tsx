@@ -89,7 +89,7 @@ export default function CompetitionHonors({ competition }: { competition: Compet
                         const club = history.clubs.find((team) => team.id === id);
                         const isOesteBrasilTitle = competition === "champions_cup" && number === 1
                           && label === "🥇 Campeão" && id === 39;
-                        const clubName = isOesteBrasilTitle ? "Oeste Brasil FZ" : club?.name;
+                        const clubName = isOesteBrasilTitle ? "Oeste Brasil" : club?.name;
                         return (
                           <div key={label} className="flex items-center gap-3">
                             {!isOesteBrasilTitle && club?.logo_url && <img src={club.logo_url} alt="" className="size-10 shrink-0 object-contain" />}
