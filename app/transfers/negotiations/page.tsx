@@ -546,7 +546,7 @@ export default function NegotiationsPage() {
         `Valor: ${money(negotiation.amount)}\n\n` +
         (marketOpen
           ? `Ao aceitar, a transferência será executada conforme as regras da janela.`
-          : `Ao aceitar, a negociação ficará como TRANSFERÊNCIA FUTURA. Nenhum jogador mudará de equipe agora.`)
+          : `O pagamento será registrado no aceite. Os jogadores mudarão de clube na abertura da próxima janela.`)
     );
 
     if (!confirmed) {
@@ -614,7 +614,7 @@ export default function NegotiationsPage() {
 
     setMessage(
       acceptResult?.future_transfer
-        ? "Contraproposta aceita! Transferência futura registrada para a próxima janela. Os jogadores continuam em seus clubes."
+        ? "Negociação aceita e pagamento registrado. Os jogadores mudarão de clube na abertura da próxima janela."
         : "Negociação aceita! Transferência executada conforme as regras da janela."
     );
 
@@ -763,8 +763,8 @@ export default function NegotiationsPage() {
 
             <p className="mt-2 text-zinc-400">
               Propostas, contrapropostas e respostas estão liberadas.
-              Negociações aceitas agora serão transferências futuras:
-              os jogadores só mudarão de clube quando a próxima janela abrir.
+              O clube vendedor recebe o valor no aceite, e o comprador paga conforme a forma de pagamento da proposta.
+              Os jogadores mudam de clube quando a próxima janela abrir.
             </p>
           </div>
         )}

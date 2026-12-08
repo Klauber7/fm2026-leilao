@@ -543,6 +543,7 @@ export default function PlayerPage() {
     useState<TransferWindow | null>(null);
   const [activeAuction, setActiveAuction] =
     useState<Auction | null>(null);
+  const [futureTransferTeam, setFutureTransferTeam] = useState<string | null>(null);
   const [startingAuction, setStartingAuction] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -663,8 +664,9 @@ export default function PlayerPage() {
     };
     setPlayer(loadedPlayer);
 
-    const [authResult, windowResult, auctionResult] = await Promise.all([
+    const [authResult, futureTransferResult, windowResult, auctionResult] = await Promise.all([
       supabase.auth.getUser(),
+      supabase.rpc("player_future_transfer_destination", { p_player_id: loadedPlayer.id }),
       supabase
         .from("transfer_windows")
         .select("id, season_number, window_number, name, status")
@@ -684,6 +686,11 @@ export default function PlayerPage() {
         .limit(1)
         .maybeSingle(),
     ]);
+
+    if (futureTransferResult.error) {
+      console.error("Erro ao carregar transferência futura:", futureTransferResult.error);
+    }
+    setFutureTransferTeam(futureTransferResult.error ? null : futureTransferResult.data);
 
     if (windowResult.error) {
       console.error("Erro ao carregar janela:", windowResult.error);
@@ -877,8 +884,15 @@ export default function PlayerPage() {
           ← Jogadores
         </button>
 
+        {futureTransferTeam && (
+          <div className="mb-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-200">
+            <p className="font-bold">Transferência futura</p>
+            <p>Para {futureTransferTeam} na abertura da próxima janela de leilões.</p>
+          </div>
+        )}
+
         <Suspense fallback={null}>
-          <InternalMarketOffer player={player} buyerTeamId={team?.id} />
+          <InternalMarketOffer player={player} buyerTeamId={futureTransferTeam ? undefined : team?.id} />
         </Suspense>
 
         {errorMessage && (
