@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { useStaffAuctionsOpen } from "@/lib/use-staff-auctions-open";
 import { STAFF_ATTRIBUTE_GROUPS } from "@/app/components/StaffAttributes";
 
 import PlayerPhoto from "@/app/components/PlayerPhoto";
@@ -124,6 +125,7 @@ function getCAColor(ca: number | null) {
 }
 
 export default function CoachesPage() {
+  const staffAuctionsOpen = useStaffAuctionsOpen();
   const [coaches, setCoaches] = useState<Coach[]>([]);
   const [myTeam, setMyTeam] = useState<Team | null>(null);
 
@@ -781,10 +783,7 @@ export default function CoachesPage() {
   }
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const marketOpen =
-    Boolean(
-      currentWindow
-    );
+  const marketOpen = Boolean(currentWindow) || staffAuctionsOpen;
 
   const pageNumbers = useMemo(() => {
     const first = Math.max(1, page - 2);

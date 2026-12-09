@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { useStaffAuctionsOpen } from "@/lib/use-staff-auctions-open";
 import StaffAttributes from "@/app/components/StaffAttributes";
 
 import PlayerPhoto from "@/app/components/PlayerPhoto";
@@ -78,6 +79,7 @@ function getErrorMessage(error: unknown) {
 }
 
 export default function CoachDetailPage() {
+  const staffAuctionsOpen = useStaffAuctionsOpen();
   const params = useParams();
   const router = useRouter();
   const coachId = Number(
@@ -423,7 +425,7 @@ export default function CoachDetailPage() {
       return;
     }
 
-    if (!currentWindow) {
+    if (!marketOpen) {
       setErrorMessage("O mercado está fechado.");
       return;
     }
@@ -566,7 +568,7 @@ export default function CoachDetailPage() {
     coach.team_id !== null &&
     coach.team_id === team?.id;
 
-  const marketOpen = Boolean(currentWindow);
+  const marketOpen = Boolean(currentWindow) || staffAuctionsOpen;
 
   const compactMoney = (value: number | null) => {
     const amount = Number(value || 0);

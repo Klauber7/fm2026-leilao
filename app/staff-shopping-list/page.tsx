@@ -10,6 +10,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { useStaffAuctionsOpen } from "@/lib/use-staff-auctions-open";
 
 type Team = {
   id: number;
@@ -267,10 +268,12 @@ export default function StaffShoppingListPage() {
     );
 
   const [
-    marketOpen,
+    generalMarketOpen,
     setMarketOpen,
   ] =
     useState(false);
+  const staffAuctionsOpen = useStaffAuctionsOpen();
+  const marketOpen = generalMarketOpen || staffAuctionsOpen;
 
   /*
   ============================================================
