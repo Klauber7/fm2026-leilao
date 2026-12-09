@@ -30,7 +30,6 @@ type Team = {
   budget: number | null;
 };
 
-const GREMIO_FZ_TEAM_ID = 1;
 
 type StaffGroup =
   | "manager"
@@ -490,7 +489,7 @@ export default function StaffPage() {
   }, [team?.id, loadStaff]);
 
   async function releaseStaff(member: Coach) {
-    if (team?.id !== GREMIO_FZ_TEAM_ID || releasingStaffId !== null) return;
+    if (!team || member.team_id !== team.id || releasingStaffId !== null) return;
 
     const confirmed = window.confirm(
       `Dispensar ${member.name}?\n\n` +
@@ -1093,7 +1092,7 @@ export default function StaffPage() {
                     <StaffCard
                       key={member.id}
                       member={member}
-                      onRelease={team.id === GREMIO_FZ_TEAM_ID ? releaseStaff : undefined}
+                      onRelease={releaseStaff}
                       releasePending={releasingStaffId !== null}
                       releasing={releasingStaffId === member.id}
                     />
