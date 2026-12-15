@@ -376,14 +376,8 @@ export default function DashboardPage() {
               .from(
                 "negotiations"
               )
-              .select(`
-                id,
-                buyer_team_id,
-                seller_team_id,
-                created_by_team_id,
-                status,
-                created_at
-              `)
+              .select("created_by_team_id")
+              .eq("status", "pending")
               .or(
                 `buyer_team_id.eq.${loadedTeam.id},seller_team_id.eq.${loadedTeam.id}`
               ),
@@ -397,11 +391,7 @@ export default function DashboardPage() {
               .from(
                 "negotiation_installments"
               )
-              .select(`
-                id,
-                amount,
-                status
-              `)
+              .select("amount")
               .eq(
                 "payer_team_id",
                 loadedTeam.id
@@ -420,11 +410,7 @@ export default function DashboardPage() {
               .from(
                 "negotiation_installments"
               )
-              .select(`
-                id,
-                amount,
-                status
-              `)
+              .select("amount")
               .eq(
                 "receiver_team_id",
                 loadedTeam.id
@@ -600,8 +586,6 @@ export default function DashboardPage() {
             (
               negotiation
             ) =>
-              negotiation.status ===
-                "pending" &&
               negotiation.created_by_team_id !==
                 loadedTeam.id
           );
@@ -611,8 +595,6 @@ export default function DashboardPage() {
             (
               negotiation
             ) =>
-              negotiation.status ===
-                "pending" &&
               negotiation.created_by_team_id ===
                 loadedTeam.id
           );
