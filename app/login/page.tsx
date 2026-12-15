@@ -37,9 +37,13 @@ export default function LoginPage() {
         return;
       }
 
-      // OWNER / MASTER: bypass total da exigência de time
-      const { data: adminRole, error: roleError } =
-        await supabase.rpc("get_my_admin_role");
+      const [
+        { data: adminRole, error: roleError },
+        { data: team, error: teamError },
+      ] = await Promise.all([
+        supabase.rpc("get_my_admin_role"),
+        supabase.from("teams").select("id").eq("manager_id", data.user.id).maybeSingle(),
+      ]);
 
       if (roleError) {
         console.error("Erro ao verificar nível administrativo:", roleError);
@@ -50,13 +54,6 @@ export default function LoginPage() {
         router.refresh();
         return;
       }
-
-      // Demais usuários: precisam de time
-      const { data: team, error: teamError } = await supabase
-        .from("teams")
-        .select("id")
-        .eq("manager_id", data.user.id)
-        .maybeSingle();
 
       if (teamError) {
         console.error("Erro ao verificar clube:", teamError);
