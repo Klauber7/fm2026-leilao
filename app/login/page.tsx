@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabase, setActiveTeamId } from "@/lib/supabase";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -20,6 +20,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
+      setActiveTeamId(null);
       await supabase.auth.signOut();
 
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -39,10 +40,10 @@ export default function LoginPage() {
 
       const [
         { data: adminRole, error: roleError },
-        { data: team, error: teamError },
+        { data: teams, error: teamError },
       ] = await Promise.all([
         supabase.rpc("get_my_admin_role"),
-        supabase.from("teams").select("id").eq("manager_id", data.user.id).maybeSingle(),
+        supabase.from("teams").select("id").eq("manager_id", data.user.id),
       ]);
 
       if (roleError) {
@@ -61,7 +62,14 @@ export default function LoginPage() {
         return;
       }
 
-      if (team) {
+      if (teams && teams.length > 1) {
+        router.replace("/choose-team");
+        router.refresh();
+        return;
+      }
+
+      if (teams?.length === 1) {
+        setActiveTeamId(teams[0].id);
         router.replace("/dashboard");
         router.refresh();
         return;

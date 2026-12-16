@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { supabase, activeTeamId } from "@/lib/supabase";
 import { useStaffAuctionsOpen } from "@/lib/use-staff-auctions-open";
 import { STAFF_ATTRIBUTE_GROUPS } from "@/app/components/StaffAttributes";
 
@@ -421,7 +421,7 @@ export default function CoachesPage() {
     const { data: teamData, error: teamError } = await supabase
       .from("teams")
       .select("id, name")
-      .eq("manager_id", user.id)
+      .eq("manager_id", user.id).eq("id", await activeTeamId())
       .limit(1)
       .maybeSingle();
 

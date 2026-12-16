@@ -9,7 +9,7 @@ import {
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabase, activeTeamId } from "@/lib/supabase";
 
 type Team = {
   id: number;
@@ -297,10 +297,7 @@ export default function ShoppingListPage() {
             budget,
             manager_id
           `)
-          .eq(
-            "manager_id",
-            user.id
-          )
+          .eq("manager_id", user.id).eq("id", await activeTeamId())
           .maybeSingle();
 
       if (

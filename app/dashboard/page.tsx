@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabase, activeTeamId } from "@/lib/supabase";
 import RivalsPanel from "@/app/components/RivalsPanel";
 
 type Team = {
@@ -189,10 +189,7 @@ export default function DashboardPage() {
               rival_2_id,
               rival_3_id
             `)
-            .eq(
-              "manager_id",
-              user.id
-            )
+            .eq("manager_id", user.id).eq("id", await activeTeamId())
             .maybeSingle();
 
         if (teamError) {

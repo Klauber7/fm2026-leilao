@@ -4,7 +4,7 @@ import PlayerPhoto from "@/app/components/PlayerPhoto";
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabase, activeTeamId } from "@/lib/supabase";
 import PositionMap from "../PositionMap";
 
 type SeasonPerformance = {
@@ -726,7 +726,7 @@ export default function PlayerPage() {
       const { data: teamData, error: teamError } = await supabase
         .from("teams")
         .select("id, name, budget, manager_id")
-        .eq("manager_id", user.id)
+        .eq("manager_id", user.id).eq("id", await activeTeamId())
         .limit(1)
         .maybeSingle();
 

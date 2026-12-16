@@ -1,7 +1,7 @@
 "use client";
 import { useEffect,useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
+import { supabase, activeTeamId } from "@/lib/supabase";
 type Team={id:number;name:string;manager_id:string|null};
 type Player={id:number;name:string;position:string|null};
 type Loan={id:number;player_id:number;lender_team_id:number;borrower_team_id:number;amount:number;duration:string;status:string;created_by_team_id:number;};
@@ -18,7 +18,7 @@ export default function LoansPage(){
    supabase.from("player_loans").select("*").order("created_at",{ascending:false})
   ]);
   setLoansError(!!loansError);
-  const all=t||[];setTeams(all);setMe(all.find(x=>x.manager_id===user.id)||null);setLoans(l||[]);
+  const selectedId=await activeTeamId(); const all=t||[];setTeams(all);setMe(all.find(x=>x.manager_id===user.id && x.id===selectedId)||null);setLoans(l||[]);
   const playerIds=[...new Set((l||[]).map(loan=>loan.player_id))];
   const {data:names}=playerIds.length
    ? await supabase.from("players").select("id,name").in("id",playerIds)

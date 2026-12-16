@@ -9,7 +9,7 @@ import {
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabase, activeTeamId } from "@/lib/supabase";
 import { useStaffAuctionsOpen } from "@/lib/use-staff-auctions-open";
 
 type Team = {
@@ -355,10 +355,7 @@ export default function StaffShoppingListPage() {
           .select(
             "id, name"
           )
-          .eq(
-            "manager_id",
-            user.id
-          )
+          .eq("manager_id", user.id).eq("id", await activeTeamId())
           .maybeSingle();
 
       if (

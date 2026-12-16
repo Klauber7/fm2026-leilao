@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
+import { supabase, activeTeamId } from "@/lib/supabase";
 import PositionMap from "./PositionMap";
 type Player = {
   id: number;
@@ -661,10 +661,7 @@ export default function PlayersPage() {
             name,
             manager_id
           `)
-          .eq(
-            "manager_id",
-            user.id
-          )
+          .eq("manager_id", user.id).eq("id", await activeTeamId())
           .maybeSingle();
       if (
         teamError ||
@@ -758,10 +755,7 @@ export default function PlayersPage() {
             name,
             manager_id
           `)
-          .eq(
-            "manager_id",
-            user.id
-          )
+          .eq("manager_id", user.id).eq("id", await activeTeamId())
           .limit(1)
           .maybeSingle();
       if (

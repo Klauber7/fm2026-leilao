@@ -8,7 +8,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { supabase } from "@/lib/supabase";
+import { supabase, activeTeamId } from "@/lib/supabase";
 import { groupSquadPlayers } from "@/lib/squad-positions";
 import TeamPlanner from "@/app/components/TeamPlanner";
 
@@ -164,7 +164,7 @@ export default function SquadPage() {
       } = await supabase
         .from("teams")
         .select("id, name, budget")
-        .eq("manager_id", user.id)
+        .eq("manager_id", user.id).eq("id", await activeTeamId())
         .maybeSingle();
 
       if (teamError) {

@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { useParams } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabase, activeTeamId } from "@/lib/supabase";
 
 type Coach = {
   name: string;
@@ -211,10 +211,7 @@ export default function StaffAuctionDetailPage() {
             .select(
               "id, name, budget"
             )
-            .eq(
-              "manager_id",
-              user.id
-            )
+            .eq("manager_id", user.id).eq("id", await activeTeamId())
             .maybeSingle();
 
           if (teamError) {

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { supabase } from "@/lib/supabase";
+import { supabase, readActiveTeamId, setActiveTeamId } from "@/lib/supabase";
 import Navbar from "./Navbar";
 
 type AuthGuardProps = {
@@ -163,6 +163,17 @@ export default function AuthGuard({
       /*
         USUÁRIO APROVADO
       */
+      const { data: clubs, error: clubsError } = await supabase.from("teams").select("id").eq("manager_id", user.id);
+      if (clubsError) throw clubsError;
+      const active = readActiveTeamId();
+      if (clubs?.length === 1) setActiveTeamId(clubs[0].id);
+      else if (clubs && clubs.length > 1 && !clubs.some(club => club.id === active) && pathname !== "/choose-team" && !pathname.startsWith("/admin")) {
+        setActiveTeamId(null);
+        router.replace("/choose-team");
+        setAuthorized(false);
+        setLoading(false);
+        return;
+      }
       verifiedUserId.current =
         user.id;
 
@@ -222,7 +233,7 @@ export default function AuthGuard({
       revalidação em cada página.
     */
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [publicPage]);
+  }, [publicPage, pathname === "/choose-team"]);
 
   /*
     ESCUTA LOGIN E LOGOUT

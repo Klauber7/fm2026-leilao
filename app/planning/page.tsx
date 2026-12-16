@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { supabase, activeTeamId } from "@/lib/supabase";
 import TeamPlanner from "@/app/components/TeamPlanner";
 import { PLANNING_PLAYER_COLUMNS, type PlanningPlayer, type PlanningTeam } from "@/lib/team-planning";
 
@@ -22,7 +22,7 @@ export default function PlanningPage() {
         const { data: { user }, error: authError } = await supabase.auth.getUser();
         if (authError) throw authError;
         if (!user) throw new Error("Sua sessão expirou. Entre novamente.");
-        const { data, error: teamError } = await supabase.from("teams").select("id,name,budget").eq("manager_id", user.id).maybeSingle();
+        const { data, error: teamError } = await supabase.from("teams").select("id,name,budget").eq("manager_id", user.id).eq("id", await activeTeamId()).maybeSingle();
         if (teamError) throw teamError;
         if (!active) return;
         setTeam(data as PlanningTeam | null);

@@ -107,7 +107,7 @@ export async function GET(request: NextRequest) {
       listAllAuthUsers(admin),
       admin
         .from("teams")
-        .select("id, name, manager_id, manager_name")
+        .select("id, name, manager_id, manager_name, presidency_slot")
         .order("name", { ascending: true }),
       admin
         .from("site_admins")
@@ -128,18 +128,20 @@ export async function GET(request: NextRequest) {
         .map((item: any) => String(item.user_id))
     );
 
-    const teamByManager = new Map<string, any>();
+    const teamByManager = new Map<string, any[]>();
 
     teams.forEach((team: any) => {
       if (team.manager_id) {
-        teamByManager.set(String(team.manager_id), team);
+        const key = String(team.manager_id);
+        teamByManager.set(key, [...(teamByManager.get(key) || []), team]);
       }
     });
 
     const presidents = authUsers
       .filter((user: any) => !protectedIds.has(String(user.id)))
       .map((user: any) => {
-        const team = teamByManager.get(String(user.id)) || null;
+        const assigned = (teamByManager.get(String(user.id)) || []).sort((a,b)=>a.presidency_slot-b.presidency_slot);
+        const team = assigned[0] || null;
         const metadata = user.user_metadata || {};
 
         const name = String(
@@ -156,6 +158,7 @@ export async function GET(request: NextRequest) {
           name,
           currentTeamId: team?.id ?? null,
           currentTeamName: team?.name ?? null,
+          clubs: assigned.map(t => ({ id: t.id, name: t.name, slot: t.presidency_slot })),
         };
       })
       .sort((a: any, b: any) =>
@@ -180,7 +183,7 @@ export async function POST(request: NextRequest) {
 
   const admin = authorized.admin;
 
-  let body: { userId?: string; teamId?: number | string };
+  let body: { userId?: string; teamId?: number | string; addSecond?: boolean };
 
   try {
     body = await request.json();
@@ -229,54 +232,15 @@ export async function POST(request: NextRequest) {
       "Presidente"
   );
 
-  const { data: currentTeams, error: currentError } = await admin
-    .from("teams")
-    .select("id, name")
-    .eq("manager_id", userId);
-
-  if (currentError) {
-    return jsonError("Não foi possível localizar o time atual.", 500);
-  }
-
-  const oldTeam = currentTeams?.[0] || null;
-
-  const { error: clearError } = await admin
-    .from("teams")
-    .update({ manager_id: null, manager_name: null })
-    .eq("manager_id", userId);
-
-  if (clearError) {
-    return jsonError("Não foi possível liberar o time atual.", 500);
-  }
-
-  const { data: assignedTeam, error: assignError } = await admin
-    .from("teams")
-    .update({
-      manager_id: userId,
-      manager_name: presidentName,
-    })
-    .eq("id", teamId)
-    .is("manager_id", null)
-    .select("id, name, manager_id, manager_name")
-    .maybeSingle();
+  const { data: assignedTeam, error: assignError } = await admin.rpc("admin_assign_president_club", {
+    p_user_id: userId,
+    p_team_id: teamId,
+    p_manager_name: presidentName,
+    p_add_second: body.addSecond === true,
+  });
 
   if (assignError || !assignedTeam) {
-    if (oldTeam?.id) {
-      await admin
-        .from("teams")
-        .update({
-          manager_id: userId,
-          manager_name: presidentName,
-        })
-        .eq("id", oldTeam.id)
-        .is("manager_id", null);
-    }
-
-    return jsonError(
-      assignError?.message ||
-        "Esse time deixou de estar disponível. Atualize a página e tente novamente.",
-      409
-    );
+    return jsonError(assignError?.message || "Não foi possível vincular o clube.", 409);
   }
 
   return NextResponse.json({
@@ -299,7 +263,7 @@ export async function DELETE(request: NextRequest) {
 
   const admin = authorized.admin;
 
-  let body: { userId?: string };
+  let body: { userId?: string; teamId?: number };
 
   try {
     body = await request.json();
@@ -313,16 +277,14 @@ export async function DELETE(request: NextRequest) {
     return jsonError("Presidente inválido.", 400);
   }
 
-  const { data: removedTeams, error } = await admin
-    .from("teams")
-    .update({ manager_id: null, manager_name: null })
-    .eq("manager_id", userId)
-    .select("id, name");
+  const teamId = Number(body.teamId);
+  if (!Number.isSafeInteger(teamId) || teamId <= 0) return jsonError("Selecione o clube para desvincular.",400);
+  const { data: removedTeams, error } = await admin.rpc("admin_unassign_president_club", {p_user_id: userId, p_team_id: teamId});
 
   if (error) {
     return jsonError(
-      "Não foi possível remover o presidente do time.",
-      500
+      error.message || "Não foi possível remover o presidente do time.",
+      409
     );
   }
 

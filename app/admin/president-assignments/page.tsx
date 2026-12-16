@@ -17,6 +17,7 @@ type President = {
   name: string;
   currentTeamId: number | null;
   currentTeamName: string | null;
+  clubs: {id:number; name:string; slot:number}[];
 };
 
 export default function PresidentAssignmentsPage() {
@@ -26,6 +27,7 @@ export default function PresidentAssignmentsPage() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [selectedUserId, setSelectedUserId] = useState("");
   const [selectedTeamId, setSelectedTeamId] = useState("");
+  const [addSecond,setAddSecond] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [processingUserId, setProcessingUserId] = useState<string | null>(null);
@@ -119,7 +121,9 @@ export default function PresidentAssignmentsPage() {
     }
 
     const confirmed = window.confirm(
-      selectedPresident.currentTeamName
+      addSecond
+        ? `Vincular ${selectedTeam.name} como segunda equipe de ${selectedPresident.name}, mantendo ${selectedPresident.currentTeamName}?`
+        : selectedPresident.currentTeamName
         ? `Mover ${selectedPresident.name} de ${selectedPresident.currentTeamName} para ${selectedTeam.name}?`
         : `Atribuir ${selectedPresident.name} ao ${selectedTeam.name}?`
     );
@@ -143,6 +147,7 @@ export default function PresidentAssignmentsPage() {
         body: JSON.stringify({
           userId: selectedPresident.userId,
           teamId: selectedTeam.id,
+          addSecond,
         }),
       });
 
@@ -156,6 +161,7 @@ export default function PresidentAssignmentsPage() {
         `${selectedPresident.name} agora está vinculado ao ${selectedTeam.name}.`
       );
       setSelectedTeamId("");
+      setAddSecond(false);
       await loadData();
     } catch (err) {
       setError(
@@ -168,11 +174,10 @@ export default function PresidentAssignmentsPage() {
     }
   }
 
-  async function removePresidentFromTeam(president: President) {
-    if (!president.currentTeamId) return;
+  async function removePresidentFromTeam(president: President, club: President['clubs'][number]) {
 
     const confirmed = window.confirm(
-      `Remover ${president.name} do ${president.currentTeamName}? A conta continuará ativa, apenas ficará sem clube.`
+      `Remover ${president.name} do ${club.name}? A conta continuará ativa.`
     );
 
     if (!confirmed) return;
@@ -193,6 +198,7 @@ export default function PresidentAssignmentsPage() {
         },
         body: JSON.stringify({
           userId: president.userId,
+          teamId: club.id,
         }),
       });
 
@@ -202,7 +208,7 @@ export default function PresidentAssignmentsPage() {
         throw new Error(data?.error || "Não foi possível remover do time.");
       }
 
-      setMessage(`${president.name} agora está sem clube.`);
+      setMessage(`${president.name} foi desvinculado do ${club.name}.`);
       await loadData();
     } catch (err) {
       setError(
@@ -328,6 +334,7 @@ export default function PresidentAssignmentsPage() {
                 onChange={(event) => {
                   setSelectedUserId(event.target.value);
                   setSelectedTeamId("");
+                  setAddSecond(false);
                 }}
                 className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-4 font-black outline-none focus:border-cyan-500"
               >
@@ -366,10 +373,15 @@ export default function PresidentAssignmentsPage() {
             </div>
           </div>
 
+          {selectedPresident?.clubs.length === 1 && <label className="mt-5 flex items-center gap-3 rounded-xl border border-zinc-700 p-4">
+            <input type="checkbox" checked={addSecond} onChange={event=>setAddSecond(event.target.checked)} />
+            <span>Adicionar como segunda equipe (manter o clube principal)</span>
+          </label>}
+          {selectedPresident?.clubs.length === 2 && <p className="mt-4 text-amber-300">Limite de duas equipes atingido. Desvincule a segunda equipe antes de alterar a atribuição.</p>}
           <button
             type="button"
             onClick={assignPresident}
-            disabled={saving || !selectedPresident || !selectedTeam}
+            disabled={saving || !selectedPresident || !selectedTeam || selectedPresident.clubs.length === 2}
             className="mt-6 w-full rounded-xl bg-cyan-600 px-5 py-4 text-lg font-black transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? "Salvando..." : "Atribuir Presidente"}
@@ -399,18 +411,16 @@ export default function PresidentAssignmentsPage() {
                       <td className="px-6 py-5 font-black">{president.name}</td>
                       <td className="px-6 py-5 text-zinc-400">{president.email}</td>
                       <td className="px-6 py-5 font-bold text-zinc-300">
-                        {president.currentTeamName || "SEM TIME"}
+                        {president.clubs.length ? president.clubs.map(club=><div key={club.id}>{club.name} <span className="text-xs text-zinc-500">({club.slot===2?"segunda":"principal"})</span></div>) : "SEM TIME"}
                       </td>
                       <td className="px-6 py-5">
                         <div className="flex flex-wrap gap-3">
-                          <button
+                          {president.clubs.map(club=><button key={club.id}
                             type="button"
-                            disabled={processing || !president.currentTeamId}
-                            onClick={() => removePresidentFromTeam(president)}
+                            disabled={processing || (club.slot===1 && president.clubs.length===2)}
+                            onClick={() => removePresidentFromTeam(president,club)}
                             className="rounded-xl border border-yellow-500/30 bg-yellow-500/10 px-4 py-2 font-black text-yellow-300 transition hover:bg-yellow-500/20 disabled:opacity-40"
-                          >
-                            Remover do time
-                          </button>
+                          >Remover {club.name}</button>)}
 
                           <button
                             type="button"

@@ -7,7 +7,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { supabase } from "@/lib/supabase";
+import { supabase, activeTeamId } from "@/lib/supabase";
 
 type Coach = {
   id: number;
@@ -370,7 +370,7 @@ export default function StaffPage() {
       } = await supabase
         .from("teams")
         .select("id, name, budget")
-        .eq("manager_id", user.id)
+        .eq("manager_id", user.id).eq("id", await activeTeamId())
         .maybeSingle();
 
       if (teamError) {

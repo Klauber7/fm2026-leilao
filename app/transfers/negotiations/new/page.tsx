@@ -6,7 +6,7 @@ import {
   useSearchParams,
 } from "next/navigation";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
+import { supabase, activeTeamId } from "@/lib/supabase";
 
 type Team = {
   id: number;
@@ -405,10 +405,7 @@ export default function NewNegotiationPage() {
           manager_id
           `
         )
-        .eq(
-          "manager_id",
-          user.id
-        )
+        .eq("manager_id", user.id).eq("id", await activeTeamId())
         .single();
 
     if (

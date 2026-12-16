@@ -4,7 +4,7 @@ import PlayerPhoto from "@/app/components/PlayerPhoto";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { getPositionGroups, POSITION_SECTIONS, type PositionGroup } from "@/lib/squad-positions";
-import { supabase } from "@/lib/supabase";
+import { supabase, activeTeamId } from "@/lib/supabase";
 
 type MarketPlayer = { id: number; name: string };
 type Listing = {
@@ -81,8 +81,7 @@ function InternalMarket({ userId }: { userId: string | null | undefined }) {
   useEffect(() => {
     if (!userId) return;
     let active = true;
-    void supabase.from("teams").select("id").eq("manager_id", userId)
-      .maybeSingle().then(({ data, error }) => {
+    void activeTeamId().then(id => supabase.from("teams").select("id").eq("manager_id", userId).eq("id", id).maybeSingle()).then(({ data, error }) => {
         if (!active) return;
         if (error) setMessage("Não foi possível identificar o seu clube.");
         else setTeamId(data?.id ?? null);

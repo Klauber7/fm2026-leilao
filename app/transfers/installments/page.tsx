@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabase, activeTeamId } from "@/lib/supabase";
 
 type Team = {
   id: number;
@@ -178,10 +178,7 @@ export default function InstallmentsPage() {
               id,
               name
             `)
-            .eq(
-              "manager_id",
-              user.id
-            )
+            .eq("manager_id", user.id).eq("id", await activeTeamId())
             .maybeSingle();
 
         if (

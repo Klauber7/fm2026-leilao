@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
+import { supabase, activeTeamId } from "@/lib/supabase";
 
 type Team = {
   id: number;
@@ -86,7 +86,7 @@ export default function InternalNegotiationPage() {
     const { data: teamData, error: teamError } = await supabase
       .from("teams")
       .select("id, name, budget, manager_id")
-      .eq("manager_id", user.id)
+      .eq("manager_id", user.id).eq("id", await activeTeamId())
       .single();
 
     if (teamError || !teamData) {

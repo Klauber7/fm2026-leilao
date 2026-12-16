@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { supabase, activeTeamId } from "@/lib/supabase";
 
 type Team = { id: number; name: string; budget: number | null };
 type Transaction = {
@@ -36,7 +36,7 @@ export default function FinanceiroPage() {
       if (authError || !user) throw new Error("Entre novamente para consultar o financeiro.");
       // Ownership comes from the database, never from URL parameters or user metadata.
       const { data: ownTeam, error: teamError } = await supabase.from("teams")
-        .select("id, name, budget").eq("manager_id", user.id).maybeSingle();
+        .select("id, name, budget").eq("manager_id", user.id).eq("id", await activeTeamId()).maybeSingle();
       if (teamError) throw teamError;
       if (!ownTeam) return;
       // RLS also restricts financial_transactions to the authenticated team's manager.

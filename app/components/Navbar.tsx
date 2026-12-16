@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabase, readActiveTeamId, setActiveTeamId } from "@/lib/supabase";
 
 type AdminRole =
   | "owner"
@@ -122,6 +122,7 @@ export default function Navbar() {
   const [adminRole, setAdminRole] =
     useState<AdminRole>(null);
 
+  const [clubs, setClubs] = useState<{id:number;name:string}[]>([]);
   const [mobileOpen, setMobileOpen] =
     useState(false);
 
@@ -175,6 +176,9 @@ export default function Navbar() {
       return;
     }
 
+    const { data: assigned } = await supabase.from("teams").select("id,name").eq("manager_id", user.id);
+    setClubs(assigned || []);
+
     const { data, error } =
       await supabase.rpc(
         "get_my_admin_role"
@@ -211,6 +215,7 @@ export default function Navbar() {
       return;
     }
 
+    setActiveTeamId(null);
     setMobileOpen(false);
 
     router.push("/login");
@@ -311,6 +316,11 @@ export default function Navbar() {
       </nav>
 
       <div className="mt-auto pt-6">
+        {clubs.length > 1 && <div className="mb-4 rounded-xl border border-zinc-700 bg-zinc-900 p-3">
+          <p className="text-xs text-zinc-400">Equipe ativa</p>
+          <p className="font-black">{clubs.find(club => club.id === readActiveTeamId())?.name ?? "Selecione sua equipe"}</p>
+          <Link href="/choose-team" className="mt-2 block text-sm font-bold text-green-400">Trocar equipe</Link>
+        </div>}
         <button
           type="button"
           onClick={handleLogout}
