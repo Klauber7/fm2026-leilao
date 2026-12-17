@@ -487,36 +487,19 @@ export default function AdminTeamsPage() {
     setError("");
     setMessage("");
 
-    const {
-      error:
-        updateError,
-    } =
-      await supabase
-        .from("teams")
-        .update({
-          manager_id:
-            null,
-          manager_name:
-            null,
-        })
-        .eq(
-          "id",
-          team.id
-        );
-
-    if (updateError) {
-      console.error(
-        updateError
-      );
-
-      setError(
-        "Não foi possível liberar o presidente."
-      );
-
-      setProcessingId(
-        null
-      );
-
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error("Sessão expirada.");
+      const response = await fetch("/api/admin/presidents/assign", {
+        method:"DELETE",
+        headers:{"Content-Type":"application/json",Authorization:`Bearer ${session.access_token}`},
+        body:JSON.stringify({userId:team.manager_id,teamId:team.id}),
+      });
+      const data=await response.json();
+      if(!response.ok) throw new Error(data.error || "Não foi possível liberar o presidente.");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Não foi possível liberar o presidente.");
+      setProcessingId(null);
       return;
     }
 

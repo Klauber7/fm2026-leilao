@@ -110,9 +110,9 @@ export default function PresidentAssignmentsPage() {
 
     return teams.filter(
       (team) =>
-        !team.manager_id || team.manager_id === selectedPresident.userId
+        !team.manager_id || (!addSecond && team.manager_id === selectedPresident.userId)
     );
-  }, [teams, selectedPresident]);
+  }, [teams, selectedPresident, addSecond]);
 
   async function assignPresident() {
     if (!selectedPresident || !selectedTeam) {
@@ -374,7 +374,7 @@ export default function PresidentAssignmentsPage() {
           </div>
 
           {selectedPresident?.clubs.length === 1 && <label className="mt-5 flex items-center gap-3 rounded-xl border border-zinc-700 p-4">
-            <input type="checkbox" checked={addSecond} onChange={event=>setAddSecond(event.target.checked)} />
+            <input type="checkbox" checked={addSecond} onChange={event=>{setAddSecond(event.target.checked);setSelectedTeamId("");}} />
             <span>Adicionar como segunda equipe (manter o clube principal)</span>
           </label>}
           {selectedPresident?.clubs.length === 2 && <p className="mt-4 text-amber-300">Limite de duas equipes atingido. Desvincule a segunda equipe antes de alterar a atribuição.</p>}

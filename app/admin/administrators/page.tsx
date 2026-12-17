@@ -141,7 +141,12 @@ export default function AdministratorsPage() {
           };
         });
 
-      setPresidents(rows);
+      const byManager = new Map<string, typeof rows[number]>();
+      for (const row of rows) {
+        const prior = byManager.get(row.managerId);
+        byManager.set(row.managerId, prior ? { ...prior, clubName: prior.clubName + " / " + row.clubName } : row);
+      }
+      setPresidents([...byManager.values()]);
     } catch (err) {
       console.error(err);
       setError("Ocorreu um erro ao carregar os administradores.");
