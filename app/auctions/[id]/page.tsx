@@ -27,6 +27,7 @@ type Auction = {
   starting_value: number | null;
   current_bid: number | null;
   winner_team_id: number | null;
+  seller_team_id: number | null;
   status: string | null;
   ends_at: string | null;
   closed_at: string | null;
@@ -340,6 +341,7 @@ export default function AuctionDetailPage() {
                 starting_value,
                 current_bid,
                 winner_team_id,
+                seller_team_id,
                 status,
                 ends_at,
                 closed_at,
@@ -831,7 +833,7 @@ export default function AuctionDetailPage() {
 
   const canBid =
     isActive &&
-    marketOpen;
+    marketOpen && auction?.seller_team_id !== team?.id;
 
   const winningBid =
     bids.find(

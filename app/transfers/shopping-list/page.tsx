@@ -16,6 +16,7 @@ type Team = {
   name: string;
   budget: number | null;
   manager_id: string | null;
+  presidency_slot?: number;
 };
 
 type Player = {
@@ -541,7 +542,8 @@ export default function ShoppingListPage() {
               id,
               name,
               budget,
-              manager_id
+              manager_id,
+              presidency_slot
             `)
             .in(
               "id",
@@ -1028,8 +1030,7 @@ export default function ShoppingListPage() {
     }
 
     if (
-      player.team_id !==
-      null
+      player.team_id !== null && (item.current_team?.presidency_slot !== 2 || player.team_id === myTeam?.id)
     ) {
       setError(
         "Este jogador já pertence a um clube."
@@ -1821,9 +1822,8 @@ export default function ShoppingListPage() {
                       )
                     : playerValue;
 
-                const isOwnPlayer =
-                  player.team_id ===
-                  myTeam?.id;
+                const isOwnPlayer = player.team_id === myTeam?.id;
+                const isAuctionEligible = player.team_id === null || (item.current_team?.presidency_slot === 2 && !isOwnPlayer);
 
                 const remainingSeconds =
                   getRemainingSeconds(
@@ -1877,10 +1877,7 @@ export default function ShoppingListPage() {
                         </span>
                       )}
 
-                      {!isOwnPlayer &&
-                        player.team_id ===
-                          null &&
-                        !hasActiveAuction && (
+                      {!isOwnPlayer && isAuctionEligible && !hasActiveAuction && (
                         <span className="rounded-full bg-zinc-700 px-3 py-1 text-xs font-black text-zinc-300">
                           AGUARDANDO PRIMEIRO LANCE
                         </span>
@@ -1956,10 +1953,7 @@ export default function ShoppingListPage() {
 
                     {/* SEM LEILÃO AINDA */}
 
-                    {!hasActiveAuction &&
-                      player.team_id ===
-                        null &&
-                      !isOwnPlayer && (
+                    {!hasActiveAuction && isAuctionEligible && !isOwnPlayer && (
                       <div className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
 
                         <div className="grid gap-4 sm:grid-cols-3">
@@ -2115,7 +2109,7 @@ export default function ShoppingListPage() {
                         </p>
 
                         <p className="mt-3 text-sm text-zinc-500">
-                          Este jogador já pertence a um clube. Use Negócios Internos para fazer uma proposta.
+                          {isAuctionEligible ? 'Jogador da segunda equipe, disponível para disputar no leilão.' : 'Este jogador já pertence a um clube. Use Negócios Internos para fazer uma proposta.'}
                         </p>
 
                       </div>
@@ -2140,8 +2134,7 @@ export default function ShoppingListPage() {
                         >
                           Já é seu jogador
                         </button>
-                      ) : player.team_id !==
-                        null ? (
+                      ) : !isAuctionEligible ? (
                         <Link
                           href={`/transfers/negotiations/new?playerId=${player.id}&sellerTeamId=${player.team_id}`}
                           className="rounded-xl bg-blue-500 px-4 py-3 text-center font-black text-white transition hover:bg-blue-400"

@@ -167,7 +167,10 @@ function AuctionTimer({
   );
 }
 
+type SecondaryPlayer = {id:number;name:string;player_value:number;position:string|null;ca:number|null;team_id:number;team_name:string};
+
 export default function AuctionsPage() {
+  const [secondaryPlayers,setSecondaryPlayers] = useState<SecondaryPlayer[]>([]);
   const [
     auctions,
     setAuctions,
@@ -205,6 +208,7 @@ export default function AuctionsPage() {
         const [
           auctionsResult,
           windowResult,
+          secondaryResult,
         ] =
           await Promise.all([
             supabase
@@ -266,7 +270,9 @@ export default function AuctionsPage() {
               )
               .limit(1)
               .maybeSingle(),
+            supabase.rpc("get_secondary_auction_players"),
           ]);
+        if (secondaryResult.error) { console.error("Erro ao carregar jogadores da segunda equipe:",secondaryResult.error); setSecondaryPlayers([]); } else setSecondaryPlayers(secondaryResult.data || []);
 
         if (
           auctionsResult.error
@@ -662,6 +668,19 @@ export default function AuctionsPage() {
 
           </div>
         )}
+
+        {marketOpen && secondaryPlayers.length > 0 && <section className="mt-8">
+          <h2 className="text-2xl font-black">Jogadores disponíveis das segundas equipes</h2>
+          <p className="mt-2 text-sm text-zinc-400">Permanecem no elenco até serem arrematados.</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {secondaryPlayers.map(player=><Link key={player.id} href={`/players/${player.id}`} className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 transition hover:border-green-500">
+              <p className="text-xs font-bold text-green-400">{player.team_name}</p>
+              <h3 className="mt-1 font-black">{player.name}</h3>
+              <p className="text-sm text-zinc-400">{player.position || "—"} · CA {player.ca ?? "—"}</p>
+              <p className="mt-2 font-bold">{money(player.player_value)} · Dar lance</p>
+            </Link>)}
+          </div>
+        </section>}
 
         {/* ATIVOS */}
 

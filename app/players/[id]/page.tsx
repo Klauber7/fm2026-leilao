@@ -39,7 +39,7 @@ type Player = {
   drafted: boolean | null;
   image_url: string | null;
   team_id: number | null;
-  current_team: { id: number; name: string } | null;
+  current_team: { id: number; name: string; presidency_slot: number } | null;
 
   ambition: number | null;
   pressure: number | null;
@@ -687,7 +687,7 @@ export default function PlayerPage() {
         .maybeSingle(),
       loadedPlayer.team_id === null
         ? null
-        : supabase.from("teams").select("id, name").eq("id", loadedPlayer.team_id).maybeSingle(),
+        : supabase.from("teams").select("id, name, presidency_slot").eq("id", loadedPlayer.team_id).maybeSingle(),
     ]);
 
     if (currentTeamResult?.error) {
@@ -757,8 +757,8 @@ export default function PlayerPage() {
       return;
     }
 
-    if (player.team_id !== null) {
-      alert("Este jogador já pertence a um clube.");
+    if (player.team_id !== null && (player.current_team?.presidency_slot !== 2 || player.team_id === team.id)) {
+      alert("Este jogador não está disponível no leilão.");
       return;
     }
 
@@ -950,17 +950,17 @@ export default function PlayerPage() {
                 marginTop: "2px",
               }}
             >
-              {player.team_id !== null
+              {player.team_id !== null && (player.current_team?.presidency_slot !== 2 || player.team_id === team?.id)
                 ? "Use Negócios Internos para fazer uma proposta."
                 : activeAuction
                   ? `Leilão #${activeAuction.id} em andamento`
                   : currentWindow
-                    ? "Clique para iniciar ou entrar no leilão deste jogador."
+                    ? player.team_id !== null ? "Disponível no leilão da segunda equipe; permanece no clube até a venda." : "Clique para iniciar ou entrar no leilão deste jogador."
                     : "Aguarde a abertura do mercado."}
             </div>
           </div>
 
-          {player.team_id !== null ? (
+          {player.team_id !== null && (player.current_team?.presidency_slot !== 2 || player.team_id === team?.id) ? (
             <div className="max-w-[50%] shrink-0 rounded-md bg-zinc-700 px-3 py-2 text-center text-[10px] font-black wrap-anywhere lg:min-w-[190px]">
               <div>JÁ CONTRATADO</div>
               {player.current_team && (
