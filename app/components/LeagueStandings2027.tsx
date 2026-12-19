@@ -125,6 +125,41 @@ export default function LeagueStandings2027({
         </table>
       </div>
       ))}
+      <section aria-label="Premiação da temporada" className="border-t border-zinc-800 px-5 py-6">
+        <h2 className="text-xl font-bold">Premiação · {competition === "serie_b" ? "Série B" : "Série A"}</h2>
+        <p className="mt-2 text-sm text-zinc-300">Por partida: 650 mil de participação, mais 350 mil por vitória ou 200 mil por empate.</p>
+        <h3 className="mb-3 mt-5 font-bold text-emerald-300">Classificação final — {competition === "serie_b" ? "14 equipes" : "16 equipes"}</h3>
+        <div className="overflow-x-auto rounded-xl border border-zinc-800">
+          <table className="w-full text-sm tabular-nums">
+            <thead className="bg-zinc-950 text-zinc-200"><tr>
+              <th scope="col" className="px-4 py-3 text-left">Posição</th>
+              <th scope="col" className="px-4 py-3 text-right">Premiação</th>
+              {competition === "serie_b" && <>
+                <th scope="col" className="px-4 py-3 text-right">Bônus de acesso</th>
+                <th scope="col" className="px-4 py-3 text-right">Total</th>
+              </>}
+            </tr></thead>
+            <tbody>
+              {[
+                ["1º — Campeão", 40, 50],
+                ["2º — Vice-campeão", 35, 50],
+                ["3º lugar", 32, 0],
+                ["4º lugar", 27, 0],
+                ["5º ao 12º lugar", 23, 0],
+                [competition === "serie_b" ? "13º ao 14º lugar" : "13º ao 16º lugar", 19, 0],
+              ].map(([label, amount, bonus]) => <tr key={String(label)} className="border-t border-zinc-800">
+                <th scope="row" className="px-4 py-3 text-left font-semibold">{label}</th>
+                <td className="px-4 py-3 text-right">{amount} M</td>
+                {competition === "serie_b" && <>
+                  <td className="px-4 py-3 text-right text-emerald-300">{Number(bonus) > 0 ? "+" + bonus + " M" : "—"}</td>
+                  <td className="px-4 py-3 text-right font-bold">{Number(amount) + Number(bonus)} M</td>
+                </>}
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-sm text-zinc-400">Pagamento pela classificação final{competition === "serie_b" ? " e pelo acesso" : ""} ao encerramento da competição.</p>
+      </section>
     </section>
   );
 }
