@@ -68,6 +68,35 @@ export default function ChampionsLeaguePage() {
       <div className="mx-auto max-w-[1800px]">
         <h1 className="mb-8 text-center text-3xl font-black md:text-5xl">🏆 Champions Cup FZ</h1>
         <CompetitionHonors competition="champions_cup" />
+        <section aria-labelledby="champions-prizes" className="mb-8 rounded-2xl border border-sky-800/50 bg-[#0b1830] p-5 md:p-7">
+          <h2 id="champions-prizes" className="mb-4 text-2xl font-black">Premiações da Champions</h2>
+          <div className="grid gap-6 md:grid-cols-2">
+            <div>
+              <h3 className="mb-3 font-bold text-sky-200">Fase de grupos</h3>
+              <dl className="divide-y divide-sky-950 rounded-xl bg-[#071120] px-4 text-sm">
+                {[
+                  ["Participação por jogo", "650 mil"],
+                  ["Bônus por vitória", "+350 mil"],
+                  ["Bônus por empate", "+200 mil"],
+                ].map(([label, value]) => <div key={label} className="flex items-center justify-between gap-3 py-3"><dt>{label}</dt><dd className="font-bold tabular-nums">{value}</dd></div>)}
+              </dl>
+              <p className="mt-3 text-sm text-slate-300">Total por equipe: vitória 1 milhão, empate 850 mil, derrota 650 mil.</p>
+            </div>
+            <div>
+              <h3 className="mb-3 font-bold text-sky-200">Classificação e mata-mata</h3>
+              <dl className="divide-y divide-sky-950 rounded-xl bg-[#071120] px-4 text-sm">
+                {[
+                  ["Oitavas de final", "3 milhões"],
+                  ["Quartas de final", "5 milhões"],
+                  ["Semifinal", "16 milhões"],
+                  ["Vice-campeão", "24 milhões"],
+                  ["Campeão", "30 milhões"],
+                  ["Artilheiro", "1,5 milhão"],
+                ].map(([label, value]) => <div key={label} className="flex items-center justify-between gap-3 py-3"><dt>{label}</dt><dd className="font-bold tabular-nums">{value}</dd></div>)}
+              </dl>
+            </div>
+          </div>
+        </section>
         <section className="mb-8">
           <h2 className="mb-2 text-2xl font-black">Temporada 3 — Fase de grupos</h2>
           <p className="mb-5 text-sm text-slate-300">Seis grupos de cinco equipes. Os dois primeiros de cada grupo e os quatro melhores terceiros avançam às oitavas de final.</p>
