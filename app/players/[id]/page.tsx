@@ -13,6 +13,7 @@ type SeasonPerformance = {
   assists: number;
   player_of_match: number | null;
   average_rating: number | null;
+  clean_sheets: number | null;
 };
 
 type AvailabilitySnapshot = {
@@ -221,12 +222,13 @@ const seasonRatingFormat = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 2,
 });
 
-function SeasonPerformanceCard({ performance }: { performance: SeasonPerformance | null }) {
+function SeasonPerformanceCard({ performance, isGoalkeeper }: { performance: SeasonPerformance | null; isGoalkeeper: boolean }) {
   const rating = performance?.average_rating;
   const rows = [
     { label: "Jogos", value: performance?.appearances },
     { label: "Gols", value: performance?.goals },
     { label: "Assistências", value: performance?.assists },
+    ...(isGoalkeeper ? [{ label: "Clean Sheets", value: performance?.clean_sheets }] : []),
     { label: "Melhor em campo", value: performance?.player_of_match },
     { label: "Nota média", value: rating == null ? null : seasonRatingFormat.format(rating) },
   ];
@@ -570,7 +572,7 @@ export default function PlayerPage() {
         ca,
         cp,
         value,
-        player_season_performance(appearances, goals, assists, player_of_match, average_rating),
+        player_season_performance(appearances, goals, assists, player_of_match, average_rating, clean_sheets),
         player_availability_snapshot(injury_return_date, suspended),
         category,
         available,
@@ -1115,7 +1117,7 @@ export default function PlayerPage() {
               )}
             </div>
 
-            <SeasonPerformanceCard performance={player.player_season_performance} />
+            <SeasonPerformanceCard performance={player.player_season_performance} isGoalkeeper={Boolean(isGoalkeeper)} />
           </div>
         </div>
 
