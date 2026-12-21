@@ -1,3 +1,4 @@
+import CompetitionScorers from "@/app/components/CompetitionScorers";
 import LeagueStandings2027 from "@/app/components/LeagueStandings2027";
 
 export default function SerieBPage() {
@@ -16,6 +17,7 @@ export default function SerieBPage() {
         </div>
       </section>
       <LeagueStandings2027 competition="serie_b" />
+        <CompetitionScorers competition="serie_b" />
     </main>
   );
 }

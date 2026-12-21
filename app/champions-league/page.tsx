@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import CompetitionScorers from "@/app/components/CompetitionScorers";
 import CompetitionHonors from "@/app/components/CompetitionHonors";
 import ChampionsBracket from "./ChampionsBracket";
 
@@ -68,6 +69,7 @@ export default function ChampionsLeaguePage() {
       <div className="mx-auto max-w-[1800px]">
         <h1 className="mb-8 text-center text-3xl font-black md:text-5xl">🏆 Champions Cup FZ</h1>
         <CompetitionHonors competition="champions_cup" />
+        <CompetitionScorers competition="champions_cup" />
         <section aria-labelledby="champions-prizes" className="mb-8 rounded-2xl border border-sky-800/50 bg-[#0b1830] p-5 md:p-7">
           <h2 id="champions-prizes" className="mb-4 text-2xl font-black">Premiações da Champions</h2>
           <div className="grid gap-6 md:grid-cols-2">
@@ -125,7 +127,7 @@ export default function ChampionsLeaguePage() {
               </section>)}
             </div>
             <section className="mt-6 overflow-hidden rounded-2xl border border-sky-800/50 bg-[#0b1830]">
-              <h3 className="bg-sky-900/40 p-4 text-lg font-black">Classificação dos terceiros colocados (provisória)</h3>
+              <h3 className="bg-sky-900/40 p-4 text-lg font-black">Classificação dos terceiros colocados {matches.length < 60 ? "(provisória)" : "(fase de grupos concluída)"}</h3>
               <div className="divide-y divide-sky-950">{thirds.map((club,i) => <div key={club.id} className={`flex items-center gap-4 px-4 py-3 ${i<4?"bg-emerald-900/25":""}`}><span className="w-8">{i+1}º</span><ClubLink club={club} /><span className="ml-auto text-slate-300">Grupo {club.group} · {club.points} pts · SG {club.gf-club.ga}</span></div>)}</div>
             </section>
           </>}

@@ -1,3 +1,4 @@
+import CompetitionScorers from "@/app/components/CompetitionScorers";
 import LeagueStandings2027 from "@/app/components/LeagueStandings2027";
 import CompetitionHonors from "@/app/components/CompetitionHonors";
 
@@ -11,6 +12,7 @@ export default function PremierLeaguePage() {
         </header>
         <CompetitionHonors competition="premier" />
         <LeagueStandings2027 competition="premier" />
+        <CompetitionScorers competition="premier" />
       </div>
     </main>
   );
