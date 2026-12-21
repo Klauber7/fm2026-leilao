@@ -6,9 +6,7 @@ import { supabase } from "@/lib/supabase";
 type Team = { id: number; name: string; logo_url: string | null };
 type Final = { home_team_id: number | null; away_team_id: number | null };
 type Result = { home_team_id: number; away_team_id: number; home_goals: number | null; away_goals: number | null; winner_team_id: number | null; status: string };
-const season = 2026;
-
-export default function SuperCupFinal({ admin = false }: { admin?: boolean }) {
+export default function SuperCupFinal({ admin = false, season = 2027 }: { admin?: boolean; season?: number }) {
   const [teams, setTeams] = useState<Team[]>([]);
   const [final, setFinal] = useState<Final | null>(null);
   const [result, setResult] = useState<Result | null>(null);
@@ -25,12 +23,12 @@ export default function SuperCupFinal({ admin = false }: { admin?: boolean }) {
         supabase.from("fz_matches").select("home_team_id,away_team_id,home_goals,away_goals,winner_team_id,status,fz_seasons!inner(year)").eq("competition_id", "super_cup").eq("fz_seasons.year", season).eq("status", "final").order("finalized_at", { ascending: false }).limit(1).maybeSingle(),
       ]);
       if (!alive) return;
-      if (match.error || clubs.error) setMessage("Não foi possível carregar a final. Atualize a página para tentar novamente.");
+      if (match.error || clubs.error || played.error) setMessage("Não foi possível carregar a final. Atualize a página para tentar novamente.");
       else { setFinal(match.data); setTeams(clubs.data || []); if (!played.error) setResult(played.data); }
       setLoading(false);
     })();
     return () => { alive = false; };
-  }, []);
+  }, [season]);
 
   async function save() {
     if (!final) return;
@@ -52,7 +50,7 @@ export default function SuperCupFinal({ admin = false }: { admin?: boolean }) {
 
   if (loading) return <p className="text-center text-slate-400">Carregando final...</p>;
   return <section className="mx-auto max-w-3xl rounded-2xl border border-amber-500/40 bg-[#0b1830] p-5 md:p-8">
-    <h2 className="text-center text-2xl font-black text-amber-300">🏆 Final — {season}</h2>
+    <h2 className="text-center text-2xl font-black text-amber-300">🏆 Final — Temporada {season - 2024} · {season}</h2>
     {message && <p role="status" className="my-4 rounded-xl bg-zinc-900 p-4 text-amber-200">{message}</p>}
     {final && <>
       <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-6">
@@ -71,7 +69,7 @@ export default function SuperCupFinal({ admin = false }: { admin?: boolean }) {
           </div>;
         })}
       </div>
-      {champion && <div className="mt-6 rounded-xl border border-amber-400/50 bg-amber-400/10 p-5 text-center" role="status"><p className="text-sm font-bold uppercase tracking-widest text-amber-300">🏆 Campeão da Super Cup {season}</p><p className="mt-2 text-2xl font-black text-white">{champion.name}</p><p className="mt-2 text-sm text-slate-300">Final encerrada</p></div>}
+      {champion && <div className="mt-6 rounded-xl border border-amber-400/50 bg-amber-400/10 p-5 text-center" role="status"><p className="text-sm font-bold uppercase tracking-widest text-amber-300">🏆 Campeão da Super Cup · Temporada {season - 2024}</p><p className="mt-2 text-2xl font-black text-white">{champion.name}</p><p className="mt-2 text-sm text-slate-300">Final encerrada</p></div>}
       {admin && <button onClick={() => void save()} disabled={saving} className="mt-6 w-full rounded-xl bg-sky-700 px-5 py-3 font-bold disabled:opacity-50">{saving ? "Salvando..." : "Salvar finalistas"}</button>}
     </>}
   </section>;

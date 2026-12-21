@@ -23,7 +23,8 @@ async function loadFinal(competition: Competition) {
 
 export default function CompetitionHonors({ competition }: { competition: Competition }) {
   const isPremier = competition === "premier";
-  const displayedSeasons = isPremier ? premierSeasons : seasons;
+  const includesCurrentSeason = isPremier || competition === "super_cup";
+  const displayedSeasons = includesCurrentSeason ? premierSeasons : seasons;
   const [history, setHistory] = useState<History | null>(null);
   const [error, setError] = useState(false);
 
@@ -74,7 +75,7 @@ export default function CompetitionHonors({ competition }: { competition: Compet
       <h2 className="text-2xl font-black text-amber-300">🏆 Hall da Fama</h2>
       {error ? <p role="alert" className="mt-4 text-slate-300">Não foi possível carregar o histórico.</p> :
         !history ? <p role="status" className="mt-4 text-slate-300">Carregando histórico...</p> : (
-          <div className={`mt-5 grid gap-4 ${isPremier ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
+          <div className={`mt-5 grid gap-4 ${includesCurrentSeason ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
             {displayedSeasons.map(({ number, year }) => {
               const result = history.honors.find((honor) => honor.seasonNumber === number);
               return (

@@ -16,10 +16,14 @@ export default function SuperCupPage() {
         <p className="mt-4 text-zinc-400">
           Campeão da Premier League × campeão da FriendZone Cup.
         </p>
+        <div className="mt-8"><SuperCupFinal season={2027} /></div>
         <div className="mt-8">
           <CompetitionHonors competition="super_cup" />
         </div>
-        <div className="mt-8"><SuperCupFinal /></div>
+        <details className="mt-8 rounded-xl border border-zinc-800 p-4">
+          <summary className="cursor-pointer font-bold text-zinc-200">Final da Temporada 2</summary>
+          <div className="mt-4"><SuperCupFinal season={2026} /></div>
+        </details>
       </div>
     </main>
   );
