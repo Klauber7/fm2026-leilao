@@ -1330,114 +1330,8 @@ export default function NewNegotiationPage() {
       return;
     }
 
-    /*
-      FAIR PLAY FINANCEIRO
-
-      Um clube não pode acumular
-      mais de R$ 30.000.000 em
-      parcelas futuras.
-
-      Entram na conta:
-      - parcelas pendentes
-      - parcelas com falha
-      - a nova 2ª parcela desta proposta
-
-      Pagamento à vista e 1ª parcela
-      não entram porque são pagos agora.
-    */
-
-    if (
-      paymentType ===
-        "installments" &&
-      parseMoney(
-        installment2
-      ) > 0
-    ) {
-      const {
-        data: debtRows,
-        error: debtError,
-      } =
-        await supabase
-          .from(
-            "negotiation_installments"
-          )
-          .select(
-            "amount, status"
-          )
-          .eq(
-            "payer_team_id",
-            buyerTeamId
-          )
-          .in(
-            "status",
-            [
-              "pending",
-              "failed",
-            ]
-          );
-
-      if (debtError) {
-        console.error(
-          "Erro ao verificar Fair Play Financeiro:",
-          debtError
-        );
-
-        setError(
-          "Não foi possível verificar as parcelas pendentes do clube."
-        );
-
-        return;
-      }
-
-      const currentDebt =
-        (
-          debtRows || []
-        ).reduce(
-          (
-            total,
-            row
-          ) =>
-            total +
-            Number(
-              row.amount ||
-                0
-            ),
-          0
-        );
-
-      const newFutureDebt =
-        parseMoney(
-          installment2
-        );
-
-      const projectedDebt =
-        currentDebt +
-        newFutureDebt;
-
-      if (
-        projectedDebt >
-        30000000
-      ) {
-        const availableDebt =
-          Math.max(
-            0,
-            30000000 -
-              currentDebt
-          );
-
-        setError(
-          `Fair Play Financeiro: ${buyerTeamData.name} já possui R$ ${currentDebt.toLocaleString(
-            "pt-BR"
-          )} em parcelas comprometidas. Com esta 2ª parcela, a dívida chegaria a R$ ${projectedDebt.toLocaleString(
-            "pt-BR"
-          )}. O limite é R$ 30.000.000. O clube pode assumir no máximo mais R$ ${availableDebt.toLocaleString(
-            "pt-BR"
-          )} em parcelas.`
-        );
-
-        return;
-      }
-    }
+    // A validação de dívida e Fair Play é feita no banco, com acesso autorizado
+    // às parcelas de ambos os clubes. A resposta explica o bloqueio.
 
     if (
       Number(
@@ -1447,7 +1341,7 @@ export default function NewNegotiationPage() {
       immediatePayment
     ) {
       setError(
-        `${buyerTeamData.name} não possui orçamento suficiente para o pagamento inicial.`
+        `${buyerTeamData.name} não possui saldo suficiente. Disponível: R$ ${Number(buyerTeamData.budget || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}. Pagamento imediato: R$ ${immediatePayment.toLocaleString("pt-BR")}. Falta: R$ ${(immediatePayment - Number(buyerTeamData.budget || 0)).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}.`
       );
 
       return;
@@ -1532,8 +1426,11 @@ export default function NewNegotiationPage() {
         negotiationError
       );
 
+      const financeMessage = negotiationError?.message || "";
       setError(
-        "Não foi possível criar a negociação."
+        financeMessage.startsWith("FINANCE_OFFER:")
+          ? financeMessage.slice("FINANCE_OFFER:".length).trim()
+          : "Não foi possível criar a negociação."
       );
 
       setSending(false);
