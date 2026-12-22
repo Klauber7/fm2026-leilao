@@ -1,6 +1,7 @@
 "use client";
 
 import PlayerPhoto from "@/app/components/PlayerPhoto";
+import { auctionClock } from "@/app/components/ListedPlayerAuction";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { getPositionGroups, POSITION_SECTIONS, type PositionGroup } from "@/lib/squad-positions";
@@ -60,6 +61,21 @@ function InternalMarket({ userId }: { userId: string | null | undefined }) {
   const signedIn = Boolean(userId);
   const [teamId, setTeamId] = useState<number | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
+  const [activeAuctions,setActiveAuctions]=useState<Record<string,{current_bid:number;ends_at:string}>>({});
+  const [now,setNow]=useState(0);
+  useEffect(()=>{
+    if(!signedIn) return;
+    let active=true;
+    const load=async()=>{
+      const {data}=await supabase.from("listed_player_auctions").select("listing_id,current_bid,ends_at").eq("status","active");
+      if(active&&data) setActiveAuctions(Object.fromEntries(data.map(a=>[a.listing_id,a])));
+    };
+    void load();
+    const poll=setInterval(()=>void load(),5000);
+    const timer=setInterval(()=>setNow(Date.now()),1000);
+    setNow(Date.now());
+    return ()=>{active=false;clearInterval(poll);clearInterval(timer);};
+  },[signedIn]);
   const [position, setPosition] = useState<PositionGroup | "all">("all");
   const [roster, setRoster] = useState<MarketPlayer[]>([]);
   const [playerId, setPlayerId] = useState("");
@@ -98,7 +114,8 @@ function InternalMarket({ userId }: { userId: string | null | undefined }) {
       else setListings(data);
       setLoading(false);
     });
-    return () => { active = false; };
+    const timer = setInterval(() => void fetchListings().then(({data}) => { if(active && data) setListings(data); }), 10000);
+    return () => { active = false; clearInterval(timer); };
   }, [signedIn]);
 
   useEffect(() => {
@@ -135,7 +152,7 @@ function InternalMarket({ userId }: { userId: string | null | undefined }) {
       : supabase.from("internal_player_listings").insert({ player_id: Number(playerId), team_id: teamId, asking_price: amount });
     const { data, error } = await request.select("player_id").maybeSingle();
     if (error || !data) {
-      setMessage(error?.code === "23505" ? "Este jogador já tem um anúncio. A lista foi atualizada." : "Não foi possível salvar o anúncio. Confira se o jogador ainda está no seu elenco.");
+      setMessage(error?.code === "23505" ? "Este jogador já tem um anúncio. A lista foi atualizada." : "Não foi possível salvar o anúncio. Confira o elenco e se existe um leilão ativo.");
       if (error?.code === "23505") await loadListings();
     } else {
       setPlayerId("");
@@ -151,7 +168,7 @@ function InternalMarket({ userId }: { userId: string | null | undefined }) {
     setMessage("");
     const { data, error } = await supabase.from("internal_player_listings")
       .delete().eq("player_id", listing.player_id).eq("team_id", teamId).select("player_id").maybeSingle();
-    if (error || !data) setMessage("Não foi possível retirar o anúncio.");
+    if (error || !data) setMessage("Não foi possível retirar o anúncio. Se houver leilão ativo, aguarde a finalização.");
     else {
       if (playerId === String(listing.player_id)) {
         setPlayerId("");
@@ -165,7 +182,7 @@ function InternalMarket({ userId }: { userId: string | null | undefined }) {
   return (
     <section aria-labelledby="internal-market-heading" className="mb-5 rounded-2xl border border-emerald-500/30 bg-zinc-900 p-4 sm:p-5">
       <h1 id="internal-market-heading" className="text-3xl font-black text-emerald-300 sm:text-4xl">Mercado Interno</h1>
-      <p className="mt-1 text-sm text-zinc-400">Jogadores anunciados pelos clubes da FriendZone. Clique em um jogador para ver os atributos e fazer uma oferta.</p>
+      <p className="mt-1 text-sm text-zinc-400">Jogadores anunciados pelos clubes da FriendZone. Leilão de 1 hora disponível 24h. O primeiro lance deve atingir o preço pedido; depois disso, a venda é automática e o anúncio não pode ser retirado.</p>
 
       {signedIn && teamId && (
         <form onSubmit={publish} className="mt-4 flex flex-wrap items-end gap-3">
@@ -189,7 +206,7 @@ function InternalMarket({ userId }: { userId: string | null | undefined }) {
               Total em dinheiro: {validPrice || !price ? `R$ ${amount.toLocaleString("pt-BR")}` : "—"}
             </output>
           </div>
-          <button disabled={busy || !playerId} className="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-black text-zinc-950 disabled:opacity-50">
+          <button disabled={busy || !playerId || Boolean(selectedListing && activeAuctions[selectedListing.id])} className="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-black text-zinc-950 disabled:opacity-50">
             {selectedListing ? "Atualizar preço" : "Anunciar jogador"}
           </button>
         </form>
@@ -236,11 +253,12 @@ function InternalMarket({ userId }: { userId: string | null | undefined }) {
                       <dd>{money.format(listing.asking_price)}</dd>
                     </div>
                   </dl>
-                  <span className="mt-2 inline-block text-xs font-bold text-zinc-300">Ver atributos →</span>
+                  {activeAuctions[listing.id] && <div className="mt-2 rounded-lg bg-emerald-950 p-2 text-xs text-emerald-200"><strong>Leilão ativo · {auctionClock(activeAuctions[listing.id].ends_at,now)}</strong><p>Maior lance: {money.format(activeAuctions[listing.id].current_bid)}</p></div>}
+                  <span className="mt-2 inline-block text-xs font-bold text-zinc-300">Ver atributos e leilão →</span>
                 </Link>
                 {listing.team_id === teamId && (
-                  <button type="button" disabled={busy} onClick={() => void remove(listing)}
-                    className="px-3 pb-3 text-xs font-bold text-zinc-300 hover:text-white disabled:opacity-50">Retirar anúncio</button>
+                  <button type="button" disabled={busy || Boolean(activeAuctions[listing.id])} onClick={() => void remove(listing)}
+                    className="px-3 pb-3 text-xs font-bold text-zinc-300 hover:text-white disabled:opacity-50">{activeAuctions[listing.id]?"Anúncio bloqueado":"Retirar anúncio"}</button>
                 )}
               </li>
             );

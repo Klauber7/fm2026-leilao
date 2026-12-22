@@ -545,9 +545,8 @@ export default function NewNegotiationPage() {
       if (listingError || !listing || !teamsData?.some((team) => team.id === listing.team_id)) {
         setError("Este anúncio não está disponível para negociação.");
       } else {
-        setSellerTeamId(String(listing.team_id));
-        setPlayerId(String(listing.player_id));
-        setAmount(String(listing.asking_price));
+        router.replace(`/players/${listing.player_id}?listing=${listingId}`);
+        return;
       }
     }
 

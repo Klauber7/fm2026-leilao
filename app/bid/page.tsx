@@ -54,6 +54,7 @@ function pricingLabel(value: string | null | undefined) {
 
   const labels: Record<string, string> = {
     auction: "Leilão",
+    listed_auction: "Leilão de listado",
     release100: "Dispensa 100%",
     dispensa_100: "Dispensa 100%",
     free: "Grátis",
