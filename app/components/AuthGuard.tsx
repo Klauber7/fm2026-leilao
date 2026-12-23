@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { supabase, readActiveTeamId, setActiveTeamId } from "@/lib/supabase";
 import Navbar from "./Navbar";
+import { ACTIVE_TEAM_KEY, activeTeamRedirect, hasActiveTeamChanged } from "@/lib/active-president-team";
 import { MAX_PRESIDENT_TABS, tryAcquirePresidentTab, type TabLease } from "@/lib/president-tabs";
 
 type AuthGuardProps = {
@@ -46,6 +47,7 @@ export default function AuthGuard({
     useState(false);
 
   const [presidentId, setPresidentId] = useState<string | null>(null);
+  const [clubIds, setClubIds] = useState<number[]>([]);
   const [tabAccess, setTabAccess] = useState<{
     userId: string;
     status: "allowed" | "blocked" | "unavailable";
@@ -93,6 +95,7 @@ export default function AuthGuard({
         verifiedUserId.current =
           null;
         setPresidentId(null);
+        setClubIds([]);
 
         setAuthorized(false);
         setLoading(false);
@@ -158,6 +161,7 @@ export default function AuthGuard({
         verifiedUserId.current =
           null;
         setPresidentId(null);
+        setClubIds([]);
 
         setAuthorized(false);
         setLoading(false);
@@ -174,16 +178,16 @@ export default function AuthGuard({
       */
       const { data: clubs, error: clubsError } = await supabase.from("teams").select("id").eq("manager_id", user.id);
       if (clubsError) throw clubsError;
-      setPresidentId(clubs?.length ? user.id : null);
-      const active = readActiveTeamId();
-      if (clubs?.length === 1) setActiveTeamId(clubs[0].id);
-      else if (clubs && clubs.length > 1 && !clubs.some(club => club.id === active) && pathname !== "/choose-team" && !pathname.startsWith("/admin")) {
-        setActiveTeamId(null);
-        router.replace("/choose-team");
-        setAuthorized(false);
-        setLoading(false);
+      const ids = (clubs ?? []).map(club => Number(club.id));
+      if (hasActiveTeamChanged()) {
+        window.location.reload();
         return;
       }
+      const active = readActiveTeamId();
+      setPresidentId(ids.length ? user.id : null);
+      setClubIds(ids);
+      if (ids.length === 1) setActiveTeamId(ids[0]);
+      else if (active !== null) setActiveTeamId(ids.includes(active) ? active : null);
       verifiedUserId.current =
         user.id;
 
@@ -243,7 +247,7 @@ export default function AuthGuard({
       revalidação em cada página.
     */
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [publicPage, pathname === "/choose-team"]);
+  }, [publicPage]);
 
   /*
     ESCUTA LOGIN E LOGOUT
@@ -266,6 +270,7 @@ export default function AuthGuard({
             verifiedUserId.current =
               null;
             setPresidentId(null);
+            setClubIds([]);
 
             setAuthorized(false);
 
@@ -286,6 +291,7 @@ export default function AuthGuard({
           */
           if (
             event === "SIGNED_IN" &&
+            !publicPage &&
             session?.user
           ) {
             /*
@@ -348,6 +354,35 @@ export default function AuthGuard({
     router,
   ]);
 
+  const selectionRedirect = !publicPage && authorized
+    ? activeTeamRedirect(pathname, clubIds, readActiveTeamId())
+    : null;
+
+  useEffect(() => {
+    if (selectionRedirect) router.replace(selectionRedirect);
+  }, [selectionRedirect, router]);
+
+  // A different tab may explicitly leave or select a club. Reload this
+  // document, rather than mixing the old page's UI with a new club's requests.
+  useEffect(() => {
+    if (publicPage) return;
+    function syncActiveTeam() {
+      if (hasActiveTeamChanged()) window.location.reload();
+    }
+    function onStorage(event: StorageEvent) {
+      if (event.key === ACTIVE_TEAM_KEY || event.key === null) syncActiveTeam();
+    }
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("pageshow", syncActiveTeam);
+    window.addEventListener("focus", syncActiveTeam);
+    syncActiveTeam();
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pageshow", syncActiveTeam);
+      window.removeEventListener("focus", syncActiveTeam);
+    };
+  }, [publicPage]);
+
   // A slot belongs to the signed-in president, not to an individual club.
   useEffect(() => {
     setTabAccess(null);
@@ -396,7 +431,7 @@ export default function AuthGuard({
   /*
     SOMENTE NA PRIMEIRA VERIFICAÇÃO
   */
-  if (loading) {
+  if (loading || selectionRedirect) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-zinc-950 px-6 text-white">
         <div className="text-center">
@@ -466,6 +501,10 @@ export default function AuthGuard({
 
     Agora navega livremente.
   */
+  if (pathname === "/choose-team") {
+    return <>{children}</>;
+  }
+
   return (
     <>
       <Navbar />

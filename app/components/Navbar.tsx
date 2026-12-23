@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase, readActiveTeamId, setActiveTeamId } from "@/lib/supabase";
 
+import { leaveActiveTeam } from "@/lib/active-president-team";
+
 type AdminRole =
   | "owner"
   | "master"
@@ -319,7 +321,10 @@ export default function Navbar() {
         {clubs.length > 1 && <div className="mb-4 rounded-xl border border-zinc-700 bg-zinc-900 p-3">
           <p className="text-xs text-zinc-400">Equipe ativa</p>
           <p className="font-black">{clubs.find(club => club.id === readActiveTeamId())?.name ?? "Selecione sua equipe"}</p>
-          <Link href="/choose-team" className="mt-2 block text-sm font-bold text-green-400">Trocar equipe</Link>
+          <button type="button" onClick={() => {
+            leaveActiveTeam();
+            window.location.replace("/choose-team");
+          }} className="mt-2 block text-sm font-bold text-green-400">Trocar equipe</button>
         </div>}
         <button
           type="button"

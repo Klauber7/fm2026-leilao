@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { supabase, readActiveTeamId, setActiveTeamId } from "@/lib/supabase";
 
+import { hasActiveTeamChanged } from "@/lib/active-president-team";
+
 type Team = { id: number; name: string; logo_url: string | null; presidency_slot: number };
 export default function ChooseTeamPage() {
   const [teams, setTeams] = useState<Team[]>([]);
@@ -29,7 +31,7 @@ export default function ChooseTeamPage() {
       {loading && <p className="mt-6">Carregando equipes...</p>}
       {error && <p className="mt-6 rounded-xl bg-red-950 p-4 text-red-300">{error}</p>}
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        {teams.map(team => <button key={team.id} type="button" onClick={() => {setActiveTeamId(team.id); window.location.replace("/dashboard");}}
+        {teams.map(team => <button key={team.id} type="button" onClick={() => {if (hasActiveTeamChanged()) { window.location.reload(); return; } setActiveTeamId(Number(team.id)); window.location.replace("/dashboard");}}
           className="rounded-2xl border border-zinc-700 bg-zinc-900 p-6 text-left transition hover:border-green-400 focus-visible:outline-2 focus-visible:outline-green-400">
           {team.logo_url && <img src={team.logo_url} alt="" className="mb-4 h-16 w-16 object-contain" />}
           <p className="text-sm font-bold text-green-400">{team.presidency_slot===2 ? "Segunda equipe" : "Equipe principal"}</p>
