@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { supabase, readActiveTeamId, setActiveTeamId } from "@/lib/supabase";
 import Navbar from "./Navbar";
+import { MAX_PRESIDENT_TABS, tryAcquirePresidentTab, type TabLease } from "@/lib/president-tabs";
 
 type AuthGuardProps = {
   children: ReactNode;
@@ -43,6 +44,12 @@ export default function AuthGuard({
 
   const [authorized, setAuthorized] =
     useState(false);
+
+  const [presidentId, setPresidentId] = useState<string | null>(null);
+  const [tabAccess, setTabAccess] = useState<{
+    userId: string;
+    status: "allowed" | "blocked" | "unavailable";
+  } | null>(null);
 
   /*
     Guarda qual usuário já foi
@@ -85,6 +92,7 @@ export default function AuthGuard({
       ) {
         verifiedUserId.current =
           null;
+        setPresidentId(null);
 
         setAuthorized(false);
         setLoading(false);
@@ -149,6 +157,7 @@ export default function AuthGuard({
       if (!approval) {
         verifiedUserId.current =
           null;
+        setPresidentId(null);
 
         setAuthorized(false);
         setLoading(false);
@@ -165,6 +174,7 @@ export default function AuthGuard({
       */
       const { data: clubs, error: clubsError } = await supabase.from("teams").select("id").eq("manager_id", user.id);
       if (clubsError) throw clubsError;
+      setPresidentId(clubs?.length ? user.id : null);
       const active = readActiveTeamId();
       if (clubs?.length === 1) setActiveTeamId(clubs[0].id);
       else if (clubs && clubs.length > 1 && !clubs.some(club => club.id === active) && pathname !== "/choose-team" && !pathname.startsWith("/admin")) {
@@ -255,6 +265,7 @@ export default function AuthGuard({
           ) {
             verifiedUserId.current =
               null;
+            setPresidentId(null);
 
             setAuthorized(false);
 
@@ -337,6 +348,40 @@ export default function AuthGuard({
     router,
   ]);
 
+  // A slot belongs to the signed-in president, not to an individual club.
+  useEffect(() => {
+    setTabAccess(null);
+    if (publicPage || !presidentId) return;
+    const userId = presidentId;
+    let cancelled = false;
+    let lease: TabLease | null = null;
+    let retry: number | undefined;
+    async function acquire() {
+      try {
+        const acquired = await tryAcquirePresidentTab(userId);
+        if (cancelled) {
+          acquired?.();
+          return;
+        }
+        if (acquired) {
+          lease = acquired;
+          setTabAccess({ userId, status: "allowed" });
+        } else {
+          setTabAccess({ userId, status: "blocked" });
+          retry = window.setTimeout(acquire, 2000);
+        }
+      } catch {
+        if (!cancelled) setTabAccess({ userId, status: "unavailable" });
+      }
+    }
+    void acquire();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(retry);
+      lease?.();
+    };
+  }, [publicPage, presidentId]);
+
   /*
     PÁGINA PÚBLICA
   */
@@ -384,6 +429,30 @@ export default function AuthGuard({
           >
             Tentar novamente
           </button>
+        </div>
+      </main>
+    );
+  }
+
+  if (presidentId && (tabAccess?.userId !== presidentId || tabAccess.status !== "allowed")) {
+    const status = tabAccess?.userId === presidentId ? tabAccess.status : null;
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-zinc-950 px-6 text-white">
+        <div className="max-w-md text-center">
+          <p className="text-lg font-bold text-white">
+            {status === "blocked"
+              ? `Limite de ${MAX_PRESIDENT_TABS} abas atingido`
+              : status === "unavailable"
+                ? "Não foi possível controlar as abas"
+                : "Verificando abas abertas..."}
+          </p>
+          <p className="mt-3 text-zinc-400">
+            {status === "blocked"
+              ? "Feche uma das outras abas da FriendZone. Esta página será liberada automaticamente."
+              : status === "unavailable"
+                ? "Use um navegador atualizado e recarregue a página."
+                : "Aguarde um momento."}
+          </p>
         </div>
       </main>
     );
