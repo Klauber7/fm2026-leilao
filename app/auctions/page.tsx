@@ -1,5 +1,6 @@
 "use client";
 
+import { ExternalQuotaCounter, useExternalQuota } from "@/app/components/ExternalQuotaCounter";
 import PlayerPhoto from "@/app/components/PlayerPhoto";
 import Link from "next/link";
 import {
@@ -170,6 +171,7 @@ function AuctionTimer({
 type SecondaryPlayer = {id:number;name:string;player_value:number;position:string|null;ca:number|null;team_id:number;team_name:string};
 
 export default function AuctionsPage() {
+  const { quota } = useExternalQuota();
   const [secondaryPlayers,setSecondaryPlayers] = useState<SecondaryPlayer[]>([]);
   const [
     auctions,
@@ -608,6 +610,7 @@ export default function AuctionsPage() {
           Dispute jogadores para montar seu elenco.
         </p>
 
+        <ExternalQuotaCounter quota={quota} />
         {/* STATUS DA JANELA */}
 
         {marketOpen ? (

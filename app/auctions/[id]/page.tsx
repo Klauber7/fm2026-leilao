@@ -1,5 +1,6 @@
 "use client";
 
+import { ExternalQuotaCounter, useExternalQuota, EXTERNAL_LIMIT_MESSAGE } from "@/app/components/ExternalQuotaCounter";
 import PlayerPhoto from "@/app/components/PlayerPhoto";
 import Link from "next/link";
 import {
@@ -166,6 +167,7 @@ function extractErrorMessage(
 }
 
 export default function AuctionDetailPage() {
+  const { quota, full, refresh } = useExternalQuota();
   const params =
     useParams();
 
@@ -831,6 +833,7 @@ export default function AuctionDetailPage() {
     auction?.status ===
     "active";
 
+  const quotaBlocked = full && auction?.seller_team_id === null && auction?.winner_team_id !== team?.id;
   const canBid =
     isActive &&
     marketOpen && auction?.seller_team_id !== team?.id;
@@ -855,6 +858,7 @@ export default function AuctionDetailPage() {
   */
 
   async function placeBid() {
+    if (quotaBlocked) { alert(EXTERNAL_LIMIT_MESSAGE); return; }
     if (!auction) {
       alert(
         "Leilão não encontrado."
@@ -1017,8 +1021,10 @@ export default function AuctionDetailPage() {
         );
 
       if (error) {
+        void refresh();
         throw error;
       }
+      void refresh();
 
       setBidAmount(
         ""
@@ -1382,6 +1388,8 @@ export default function AuctionDetailPage() {
             </section>
           )}
 
+        <ExternalQuotaCounter quota={quota} />
+        {quotaBlocked && isActive && <p className="my-3 text-amber-300">{EXTERNAL_LIMIT_MESSAGE}</p>}
         {/* DAR LANCE */}
 
         {canBid && (
@@ -1445,6 +1453,7 @@ export default function AuctionDetailPage() {
                 disabled={
                   saving ||
                   closing ||
+                  quotaBlocked ||
                   !team
                 }
                 className="rounded-xl bg-green-600 px-6 py-4 font-black transition hover:bg-green-500 disabled:bg-zinc-700 disabled:text-zinc-400 md:w-64"

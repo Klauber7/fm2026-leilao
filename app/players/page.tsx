@@ -1,4 +1,5 @@
 "use client";
+import { ExternalQuotaCounter, useExternalQuota } from "@/app/components/ExternalQuotaCounter";
 import PlayerPhoto from "@/app/components/PlayerPhoto";
 import { POSITION_SECTIONS } from "@/lib/squad-positions";
 import {
@@ -173,6 +174,7 @@ function getCAColor(
   return "text-zinc-200";
 }
 export default function PlayersPage() {
+  const { quota } = useExternalQuota();
   const [
     players,
     setPlayers,
@@ -1384,6 +1386,7 @@ export default function PlayersPage() {
             </div>
           </div>
         </div>
+        <ExternalQuotaCounter quota={quota} />
         {/* STATUS DO MERCADO */}
         {marketOpen ? (
           <div className="mb-4 rounded-xl border border-green-500/40 bg-green-500/10 p-4">

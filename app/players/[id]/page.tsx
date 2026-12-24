@@ -1,5 +1,6 @@
 "use client";
 
+import { ExternalQuotaCounter, useExternalQuota, EXTERNAL_LIMIT_MESSAGE } from "@/app/components/ExternalQuotaCounter";
 import PlayerPhoto from "@/app/components/PlayerPhoto";
 import ListedPlayerAuction from "@/app/components/ListedPlayerAuction";
 import Link from "next/link";
@@ -508,6 +509,7 @@ export default function PlayerPage() {
   const router = useRouter();
   const id = params.id as string;
 
+  const { quota, full, refresh } = useExternalQuota();
   const [player, setPlayer] = useState<Player | null>(null);
   const [loading, setLoading] = useState(true);
   const [team, setTeam] = useState<Team | null>(null);
@@ -738,6 +740,7 @@ export default function PlayerPage() {
       return;
     }
 
+    if (player.team_id === null && full) { alert(EXTERNAL_LIMIT_MESSAGE); return; }
     setStartingAuction(true);
     setErrorMessage("");
 
@@ -750,6 +753,7 @@ export default function PlayerPage() {
       );
 
       if (rpcError) {
+        if (rpcError.details === "EXTERNAL_PLAYER_LIMIT_REACHED" || rpcError.message.includes("limite de 3 contratações")) { void refresh(); throw new Error(EXTERNAL_LIMIT_MESSAGE); }
         const { data: existingAuction } = await supabase
           .from("auctions")
           .select("id")
@@ -947,7 +951,7 @@ export default function PlayerPage() {
             <button
               type="button"
               onClick={handleAuction}
-              disabled={startingAuction || !currentWindow || !team}
+              disabled={startingAuction || !currentWindow || !team || (player.team_id === null && !activeAuction && full)}
               className="max-w-[50%] shrink-0 rounded-md border-0 bg-green-600 px-3 py-2 text-[10px] font-black text-white disabled:cursor-not-allowed disabled:bg-zinc-700 lg:min-w-[190px]"
             >
               {startingAuction
@@ -958,6 +962,7 @@ export default function PlayerPage() {
             </button>
           )}
         </div>
+        <ExternalQuotaCounter quota={quota} />
 
         <div
           style={{
