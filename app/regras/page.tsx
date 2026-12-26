@@ -36,7 +36,7 @@ const sections: RuleSection[] = [
     title: "Elenco dos clubes",
     intro: "Cada presidente responde pela regularidade e conferência do seu clube.",
     rules: [
-      "O plantel deve ter 25 jogadores, incluindo 3 goleiros.",
+      "O plantel deve ter 25 jogadores, incluindo, obrigatoriamente, no mínimo 3 goleiros.",
       "Os 3 goleiros fazem parte dos 25 jogadores; não são vagas adicionais.",
       "Após atualizações do save ou janelas, o presidente deve conferir nomes, posições e quantidade de jogadores.",
       "Qualquer divergência deve ser comunicada dentro do prazo anunciado pela administração.",
